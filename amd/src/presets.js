@@ -1,0 +1,326 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Fifteen curriculum-aligned SQLite lab presets for DBLab.
+ *
+ * @module     filter_dblab/presets
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+export const PRESETS = [
+    {
+        id: 'skola_select_where',
+        dataset: 'skola',
+        title: '01. SELECT, WHERE & ORDER BY (Odlicni ucenici)',
+        sql: `-- Prikazi ime, prezime i prosek ucenika sa prosekom >= 4.50, opadajuce
+SELECT ime, prezime, prosek
+FROM ucenici
+WHERE prosek >= 4.50
+ORDER BY prosek DESC;`,
+    },
+    {
+        id: 'skola_like_between',
+        dataset: 'skola',
+        title: '02. LIKE, BETWEEN & IN',
+        sql: `-- Ucenici cije prezime zavrsava na 'vic' i rodjeni su 2008-2009
+SELECT ime, prezime, godiste, prosek
+FROM ucenici
+WHERE prezime LIKE '%vic'
+  AND godiste BETWEEN 2008 AND 2009;`,
+    },
+    {
+        id: 'skola_aggregates',
+        dataset: 'skola',
+        title: '03. Agregatne funkcije (COUNT, AVG, MIN, MAX)',
+        sql: `-- Statistika proseka svih ucenika
+SELECT
+    COUNT(*) AS broj_ucenika,
+    ROUND(AVG(prosek), 2) AS srednji_prosek,
+    MIN(prosek) AS min_prosek,
+    MAX(prosek) AS max_prosek
+FROM ucenici;`,
+    },
+    {
+        id: 'skola_group_having',
+        dataset: 'skola',
+        title: '04. GROUP BY & HAVING (Prosek po odeljenju)',
+        sql: `-- Odeljenja sa prosecnom ocenom ucenika iznad 4.30
+SELECT o.naziv AS odeljenje, COUNT(u.id) AS broj, ROUND(AVG(u.prosek), 2) AS prosek
+FROM odeljenja o
+JOIN ucenici u ON u.odeljenje_id = o.id
+GROUP BY o.id, o.naziv
+HAVING AVG(u.prosek) > 4.30
+ORDER BY prosek DESC;`,
+    },
+    {
+        id: 'skola_multi_join',
+        dataset: 'skola',
+        title: '05. Visestruki JOIN (Ocene ucenika po predmetima)',
+        sql: `-- Prikazi ucenika, predmet i ocenu
+SELECT u.ime || ' ' || u.prezime AS ucenik, p.naziv AS predmet, o.ocena, o.datum
+FROM ocene o
+JOIN ucenici u ON u.id = o.ucenik_id
+JOIN predmeti p ON p.id = o.predmet_id
+ORDER BY u.prezime, p.naziv;`,
+    },
+    {
+        id: 'biblioteka_left_join',
+        dataset: 'biblioteka',
+        title: '06. LEFT JOIN & IS NULL (Aktivne pozajmice)',
+        sql: `-- Sve knjige i aktivne (nevraecene) pozajmice
+SELECT k.naslov, a.ime AS autor, c.ime AS clan, p.datum_pozajmice
+FROM knjige k
+JOIN autori a ON a.id = k.autor_id
+LEFT JOIN pozajmice p ON p.knjiga_id = k.id AND p.datum_vracanja IS NULL
+LEFT JOIN clanovi c ON c.id = p.clan_id
+ORDER BY k.naslov;`,
+    },
+    {
+        id: 'prodavnica_revenue',
+        dataset: 'prodavnica',
+        title: '07. Racunanje vrednosti porudzbina (SUM + JOIN)',
+        sql: `-- Ukupna potrosnja po kupcu
+SELECT k.ime, k.grad, SUM(s.kolicina * s.cena_po_komadu) AS ukupno_rsd
+FROM kupci k
+JOIN porudzbine p ON p.kupac_id = k.id
+JOIN stavke s ON s.porudzbina_id = p.id
+GROUP BY k.id, k.ime, k.grad
+ORDER BY ukupno_rsd DESC;`,
+    },
+    {
+        id: 'kompanija_self_join',
+        dataset: 'kompanija',
+        title: '08. Self-JOIN (Zaposleni i njihovi menadzeri)',
+        sql: `-- Svaki zaposleni sa imenom svog nadredjenog
+SELECT z.ime AS zaposleni, z.pozicija, COALESCE(m.ime, 'Nema') AS menadzer
+FROM zaposleni z
+LEFT JOIN zaposleni m ON m.id = z.menadzer_id
+ORDER BY z.id;`,
+    },
+    {
+        id: 'kompanija_subquery',
+        dataset: 'kompanija',
+        title: '09. Podupit (Plate iznad proseka kompanije)',
+        sql: `-- Zaposleni sa platom vecom od prosecne plate
+SELECT ime, pozicija, plata
+FROM zaposleni
+WHERE plata > (SELECT AVG(plata) FROM zaposleni)
+ORDER BY plata DESC;`,
+    },
+    {
+        id: 'filmovi_top_rated',
+        dataset: 'filmovi',
+        title: '10. Filtriranje i sortiranje filmova (LIMIT)',
+        sql: `-- Top 3 najbolje ocenjena filma
+SELECT f.naslov, f.godina, f.ocena, r.ime AS reditelj
+FROM filmovi f
+JOIN reditelji r ON r.id = f.reditelj_id
+ORDER BY f.ocena DESC, f.godina DESC
+LIMIT 3;`,
+    },
+    {
+        id: 'bolnica_union',
+        dataset: 'bolnica',
+        title: '11. UNION (Lista lekara i pacijenata)',
+        sql: `-- Jedinstvena lista osoba u bolnici sa ulogom
+SELECT ime, 'Lekar' AS uloga FROM lekari
+UNION ALL
+SELECT ime, 'Pacijent' AS uloga FROM pacijenti
+ORDER BY uloga, ime;`,
+    },
+    {
+        id: 'prodavnica_dml_insert',
+        dataset: 'prodavnica',
+        title: '12. INSERT & UPDATE (Dodavanje proizvoda i popust)',
+        sql: `-- Dodaj novi proizvod i primeni 10% popusta na periferije
+INSERT INTO proizvodi (naziv, kategorija, cena, zaliha)
+VALUES ('Web kamera HD', 'Periferije', 5400, 15);
+
+UPDATE proizvodi
+SET cena = ROUND(cena * 0.9, 2)
+WHERE kategorija = 'Periferije';
+
+SELECT * FROM proizvodi ORDER BY kategorija, naziv;`,
+    },
+    {
+        id: 'skola_dml_delete',
+        dataset: 'skola',
+        title: '13. DELETE sa WHERE uslovom',
+        sql: `-- Obrisi sve ocene manje od 4 i proveri preostale
+DELETE FROM ocene WHERE ocena < 4;
+SELECT COUNT(*) AS preostale_ocene FROM ocene;`,
+    },
+    {
+        id: 'skola_ddl_create',
+        dataset: 'skola',
+        title: '14. CREATE TABLE sa PK, FK i CHECK',
+        sql: `-- Napravi tabelu sekcije povezanu sa ucenicima
+CREATE TABLE sekcije (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    naziv TEXT NOT NULL UNIQUE,
+    vodja_id INTEGER NOT NULL,
+    max_clanova INTEGER NOT NULL CHECK (max_clanova BETWEEN 5 AND 50),
+    FOREIGN KEY (vodja_id) REFERENCES ucenici(id)
+);
+
+INSERT INTO sekcije (naziv, vodja_id, max_clanova) VALUES ('Robotika', 1, 20);
+SELECT * FROM sekcije;`,
+    },
+    {
+        id: 'prodavnica_view',
+        dataset: 'prodavnica',
+        title: '15. CREATE VIEW (Pregled prometa po kategorijama)',
+        sql: `-- Kreiraj pogled za promet po kategoriji proizvoda
+CREATE VIEW v_promet_kategorija AS
+SELECT pr.kategorija, SUM(s.kolicina) AS prodato_kom, SUM(s.kolicina * s.cena_po_komadu) AS promet
+FROM stavke s
+JOIN proizvodi pr ON pr.id = s.proizvod_id
+GROUP BY pr.kategorija;
+
+SELECT * FROM v_promet_kategorija ORDER BY promet DESC;`,
+    },
+    {
+        id: 'skola_case_when',
+        dataset: 'skola',
+        title: '16. CASE WHEN (Klasifikacija uspeha ucenika)',
+        sql: `-- Dodeli opisni uspeh na osnovu proseka
+SELECT ime, prezime, prosek,
+    CASE
+        WHEN prosek >= 4.50 THEN 'Odlican'
+        WHEN prosek >= 3.50 THEN 'Vrlo dobar'
+        ELSE 'Dobar'
+    END AS uspeh
+FROM ucenici
+ORDER BY prosek DESC;`,
+    },
+    {
+        id: 'prodavnica_distinct',
+        dataset: 'prodavnica',
+        title: '17. DISTINCT & COUNT(DISTINCT) (Gradovi kupaca)',
+        sql: `-- Jedinstveni gradovi kupaca i broj kupaca po gradu
+SELECT grad, COUNT(*) AS broj_kupaca
+FROM kupci
+GROUP BY grad
+ORDER BY broj_kupaca DESC, grad;`,
+    },
+    {
+        id: 'kompanija_correlated',
+        dataset: 'kompanija',
+        title: '18. Korelisani podupit (Najveca plata po sektoru)',
+        sql: `-- Zaposleni sa najvecom platom u svom sektoru
+SELECT z.ime, s.naziv AS sektor, z.plata
+FROM zaposleni z
+JOIN sektori s ON s.id = z.sektor_id
+WHERE z.plata = (
+    SELECT MAX(z2.plata) FROM zaposleni z2 WHERE z2.sektor_id = z.sektor_id
+)
+ORDER BY z.plata DESC;`,
+    },
+    {
+        id: 'prodavnica_not_exists',
+        dataset: 'prodavnica',
+        title: '19. NOT EXISTS (Kupci bez porudzbina)',
+        sql: `-- Pronadji kupce koji jos nisu napravili nijednu porudzbinu
+SELECT k.ime, k.grad, k.email
+FROM kupci k
+WHERE NOT EXISTS (
+    SELECT 1 FROM porudzbine p WHERE p.kupac_id = k.id
+);`,
+    },
+    {
+        id: 'skola_window_rank',
+        dataset: 'skola',
+        title: '20. Window funkcija RANK() (Rang ucenika u odeljenju)',
+        sql: `-- Rangiraj ucenike po proseku unutar svakog odeljenja
+SELECT o.naziv AS odeljenje, u.ime, u.prezime, u.prosek,
+    RANK() OVER (PARTITION BY u.odeljenje_id ORDER BY u.prosek DESC) AS rang
+FROM ucenici u
+JOIN odeljenja o ON o.id = u.odeljenje_id
+ORDER BY o.naziv, rang;`,
+    },
+    {
+        id: 'kompanija_cte',
+        dataset: 'kompanija',
+        title: '21. CTE (WITH) — Budzet projekata i plate po sektoru',
+        sql: `-- Uporedi ukupan budzet projekata i zbir plata po sektoru
+WITH plate_po_sektoru AS (
+    SELECT sektor_id, COUNT(*) AS broj_zaposlenih, SUM(plata) AS ukupne_plate
+    FROM zaposleni
+    GROUP BY sektor_id
+)
+SELECT s.naziv AS sektor, ps.broj_zaposlenih, ps.ukupne_plate,
+    COALESCE(SUM(p.budzet), 0) AS budzet_projekata
+FROM sektori s
+JOIN plate_po_sektoru ps ON ps.sektor_id = s.id
+LEFT JOIN projekti p ON p.sektor_id = s.id
+GROUP BY s.id, s.naziv, ps.broj_zaposlenih, ps.ukupne_plate;`,
+    },
+    {
+        id: 'bolnica_dates',
+        dataset: 'bolnica',
+        title: '22. Datumski upiti — strftime (Pregledi po mesecu)',
+        sql: `-- Broj pregleda i prihod po mesecu
+SELECT strftime('%Y-%m', datum) AS mesec, COUNT(*) AS broj_pregleda, SUM(cena) AS prihod
+FROM pregledi
+GROUP BY mesec
+ORDER BY mesec;`,
+    },
+    {
+        id: 'biblioteka_stats',
+        dataset: 'biblioteka',
+        title: '23. Najpopularnije knjige (JOIN + GROUP BY + COUNT)',
+        sql: `-- Broj pozajmica po knjizi (ukljucujuci knjige bez pozajmica)
+SELECT k.naslov, a.ime AS autor, COUNT(p.id) AS broj_pozajmica
+FROM knjige k
+JOIN autori a ON a.id = k.autor_id
+LEFT JOIN pozajmice p ON p.knjiga_id = k.id
+GROUP BY k.id, k.naslov, a.ime
+ORDER BY broj_pozajmica DESC, k.naslov;`,
+    },
+    {
+        id: 'prodavnica_alter_table',
+        dataset: 'prodavnica',
+        title: '24. ALTER TABLE ADD COLUMN & UPDATE',
+        sql: `-- Dodaj kolonu popust_pct i postavi 15% za kategoriju Monitori
+ALTER TABLE proizvodi ADD COLUMN popust_pct INTEGER NOT NULL DEFAULT 0;
+UPDATE proizvodi SET popust_pct = 15 WHERE kategorija = 'Monitori';
+SELECT naziv, kategorija, cena, popust_pct FROM proizvodi;`,
+    },
+    {
+        id: 'skola_normalization_3nf',
+        dataset: 'skola',
+        title: '25. Normalizacija (3NF) — Smerovi kao zasebna tabela',
+        sql: `-- Izdvoji jedinstvene smerove u zasebnu tabelu (3NF demonstracija)
+CREATE TABLE smerovi (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    naziv TEXT NOT NULL UNIQUE
+);
+
+INSERT INTO smerovi (naziv)
+SELECT DISTINCT smer FROM odeljenja ORDER BY smer;
+
+SELECT * FROM smerovi;`,
+    },
+];
+
+/**
+ * Find a preset by its identifier.
+ *
+ * @param {string} id Preset id
+ * @returns {Object|null}
+ */
+export const getPreset = (id) => PRESETS.find((p) => p.id === id) || null;

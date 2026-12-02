@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<libraries>
+    <library>
+        <location>thirdparty/sqljs</location>
+        <name>sql.js</name>
+        <description>SQLite compiled to WebAssembly (SQLite 3.54.1) for client-side SQL execution.</description>
+        <version>1.17.0</version>
+        <license>MIT</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/sql-js/sql.js</repository>
+    </library>
+</libraries>

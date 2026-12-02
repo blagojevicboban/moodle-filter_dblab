@@ -1,0 +1,32 @@
+<p><strong>Zero-install, 100% client-side SQLite database sandbox, live ER diagram and step-by-step SQL query inspector for Moodle.</strong></p>
+
+<p>
+<a href="https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml"><img src="https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
+<img src="https://img.shields.io/badge/Moodle-4.5%20--%205.3-orange" alt="Moodle 4.5 - 5.3">
+<img src="https://img.shields.io/badge/License-GPL%20v3-blue" alt="GPL v3">
+</p>
+
+<p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
+
+<p><strong>DBLab vs. CodeLab:</strong> DBLab runs <strong>SQLite</strong> completely inside the student's browser (WebAssembly) with zero external runner or server configuration — ideal for shared hosting and quick classroom setup. For MySQL/MariaDB labs with a backend runner, use the CodeLab plugins.</p>
+
+<p><strong>Key features</strong></p>
+<ul>
+<li><strong>Zero server setup:</strong> Bundled <code>sql.js</code> (SQLite 3.54.1) runs in the browser with no external CDN, Docker or runner service.</li>
+<li><strong>Reset DB in one click:</strong> Students freely experiment with <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE TABLE</code> and <code>ALTER TABLE</code>, then restore the initial database instantly.</li>
+<li><strong>Live schema tree &amp; ER diagram:</strong> Real-time table/column sidebar with PK/FK indicators, click-to-insert names, schema-aware SQL autocomplete and a lazy-loaded SVG ER diagram (Crow's Foot &amp; Chen).</li>
+<li><strong>Query Stepper:</strong> Inspects <code>SELECT</code> queries clause by clause (<code>FROM/JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT/ORDER BY</code>) to make joins and grouping transparent.</li>
+<li><strong>6 built-in datasets &amp; 25 presets:</strong> School, Library, Online Store, Company/HR, Movies and Hospital databases with 25 ready-to-use SQL exercises.</li>
+</ul>
+
+<p><strong>The DBLab plugins</strong></p>
+<ul>
+<li><strong>DBLab SQLite Sandbox</strong> (<code>filter_dblab</code>) — renders interactive SQLite labs in Moodle content <em>(this plugin)</em>.</li>
+<li><strong>Tiny DBLab</strong> (<code>tiny_dblab</code>) — TinyMCE dialog to insert and edit DBLab blocks.</li>
+<li><strong>DBLab SQL question type</strong> (<code>qtype_dblab</code>) — auto-graded SQLite quiz questions with isolated server-side PHP verification.</li>
+</ul>
+
+<p><strong>Requirements</strong></p>
+<ul>
+<li>Moodle 4.5 to 5.3, PHP 8.2+.</li>
+</ul>

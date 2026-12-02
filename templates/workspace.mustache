@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_dblab/workspace
+
+    Interactive split-screen DBLab SQLite workspace with schema tree, lazy ER diagram, SQL editor and result grid.
+
+    Context variables required for this template:
+    * id - Unique DOM identifier prefix
+    * starterSql - Initial SQL text in the editor
+    * isReadonly - Whether editing is disabled
+    * isErOnly - Whether only the ER diagram is displayed
+    * showSchemaTree - Whether the left schema panel is visible
+    * showErDiagram - Whether the ER diagram toggle button is visible
+    * allowStepper - Whether the Step button is visible
+    * datasets - Array of {id, label, selected}
+    * presets - Array of {id, label}
+
+    Example context (json):
+    {
+        "id": "dblab-1",
+        "starterSql": "SELECT * FROM ucenici LIMIT 10;",
+        "isReadonly": false,
+        "isErOnly": false,
+        "showSchemaTree": true,
+        "showErDiagram": true,
+        "allowStepper": true,
+        "datasets": [{"id": "skola", "label": "School", "selected": true}],
+        "presets": [{"id": "skola_select_where", "label": "01. SELECT & WHERE"}]
+    }
+}}
+<div class="dblab-workspace card my-2" id="{{id}}">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-semibold">{{#str}}pluginname, filter_dblab{{/str}}</span>
+            <span class="badge bg-secondary" data-region="sqlite-version">SQLite</span>
+            {{^isReadonly}}
+            {{^isErOnly}}
+            <label class="visually-hidden" for="{{id}}-ds">{{#str}}datasetselect, filter_dblab{{/str}}</label>
+            <select id="{{id}}-ds" class="form-select form-select-sm dblab-select" data-region="dataset-select">
+                {{#datasets}}
+                <option value="{{id}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                {{/datasets}}
+            </select>
+            <label class="visually-hidden" for="{{id}}-preset">{{#str}}presetselect, filter_dblab{{/str}}</label>
+            <select id="{{id}}-preset" class="form-select form-select-sm dblab-select" data-region="preset-select">
+                <option value="">{{#str}}presetselect, filter_dblab{{/str}}</option>
+                {{#presets}}
+                <option value="{{id}}">{{label}}</option>
+                {{/presets}}
+            </select>
+            {{/isErOnly}}
+            {{/isReadonly}}
+        </div>
+        <div class="btn-group btn-group-sm" role="toolbar" aria-label="{{#str}}toolbar, filter_dblab{{/str}}">
+            {{^isErOnly}}
+            <button type="button" class="btn btn-primary" data-action="run">{{#str}}runsql, filter_dblab{{/str}}</button>
+            {{#allowStepper}}
+            <button type="button" class="btn btn-outline-primary" data-action="step">{{#str}}stepsql, filter_dblab{{/str}}</button>
+            {{/allowStepper}}
+            {{^isReadonly}}
+            <button type="button" class="btn btn-outline-secondary" data-action="reset">{{#str}}resetdb, filter_dblab{{/str}}</button>
+            {{/isReadonly}}
+            {{/isErOnly}}
+            {{#showErDiagram}}
+            <button type="button" class="btn btn-outline-secondary" data-action="toggle-er" aria-pressed="{{#isErOnly}}true{{/isErOnly}}{{^isErOnly}}false{{/isErOnly}}">{{#str}}erdiagram, filter_dblab{{/str}}</button>
+            {{/showErDiagram}}
+        </div>
+    </div>
+    {{#showErDiagram}}
+    <div class="dblab-er-panel border-bottom p-2 d-none" data-region="er-host"></div>
+    {{/showErDiagram}}
+    {{^isErOnly}}
+    <div class="dblab-split">
+        {{#showSchemaTree}}
+        <aside class="dblab-sidebar border-end p-2" aria-label="{{#str}}schematables, filter_dblab{{/str}}">
+            <div class="small fw-semibold text-uppercase text-muted mb-2">{{#str}}schematables, filter_dblab{{/str}}</div>
+            <div data-region="schema-tree"></div>
+        </aside>
+        {{/showSchemaTree}}
+        <div class="dblab-main p-2">
+            <div class="dblab-editor-wrap position-relative mb-2">
+                <label class="visually-hidden" for="{{id}}-sql">{{#str}}sqleditor, filter_dblab{{/str}}</label>
+                <textarea id="{{id}}-sql" class="form-control font-monospace dblab-sql-input" rows="7" data-region="sql-input" {{#isReadonly}}readonly{{/isReadonly}}>{{starterSql}}</textarea>
+                <div class="dblab-ac-list d-none" data-region="ac-list" role="listbox"></div>
+            </div>
+            <div class="dblab-output" data-region="sql-output" aria-live="polite"></div>
+        </div>
+    </div>
+    {{/isErOnly}}
+</div>
