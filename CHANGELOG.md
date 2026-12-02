@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.0.0] - 2026-12-02
+
+### Added
+- Stable 1.0.0 release with Behat scenario, live screenshots and verified Moodle 4.5–5.3 CI.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

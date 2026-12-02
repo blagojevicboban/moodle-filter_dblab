@@ -9,6 +9,19 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 
 > **Dialect note:** DBLab runs **SQLite** in the browser with zero backend setup. For MySQL/MariaDB exercises with a server runner, use [CodeLab](https://github.com/blagojevicboban/moodle-filter_codelab).
 
+## Live Demo
+
+- **English:** https://demo.codelabedu.com/course/view.php?id=12
+- **Srpski:** https://demo.codelabedu.com/course/view.php?id=13
+
+## Screenshots
+
+| Interactive SQLite Workspace | Step-by-Step Query Stepper |
+|---|---|
+| ![DBLab SQLite workspace](docs/screenshots/01-workspace.png) | ![DBLab Query Stepper](docs/screenshots/02-stepper.png) |
+
+![DBLab Live ER Diagram](docs/screenshots/03-er-diagram.png)
+
 ## Requirements
 
 - Moodle 4.5 to 5.3, PHP 8.2+
