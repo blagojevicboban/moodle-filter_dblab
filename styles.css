@@ -641,3 +641,30 @@
     cursor: help;
 }
 
+
+/* Full screen of the workspace (filter_dblab/fullscreen), when the browser cannot do it itself. */
+html.dblab-noscroll,
+html.dblab-noscroll body {
+    overflow: hidden;
+}
+
+.dblab-workspace.dblab-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    margin: 0;
+    overflow: auto;
+    background-color: var(--bs-body-bg, #fff);
+}
+
+.dblab-workspace.dblab-fullscreen .dblab-split {
+    flex: 1 1 auto;
+}
+
+.dblab-workspace.dblab-fullscreen .dblab-sidebar {
+    max-height: none;
+}
+
+.dblab-workspace.dblab-fullscreen .dblab-sql-input {
+    min-height: 35vh;
+}
