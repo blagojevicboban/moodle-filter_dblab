@@ -30,6 +30,7 @@ import {getDataset, listDatasets} from '../datasets';
 import {PRESETS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {attachAutocomplete} from './autocomplete';
+import {fullscreenButton} from '../fullscreen';
 
 let seq = 0;
 let cachedStrings = null;
@@ -43,8 +44,8 @@ const loadStrings = async() => {
     if (!cachedStrings) {
         const keys = [
             'dataset_biblioteka', 'dataset_bolnica', 'dataset_filmovi', 'dataset_kompanija',
-            'dataset_prodavnica', 'dataset_skola', 'diffstatus', 'erdiagram', 'executedin', 'exportcsv',
-            'notables', 'presetselect', 'queryok', 'resetdb', 'rows', 'runsql',
+            'dataset_prodavnica', 'dataset_skola', 'diffstatus', 'erdiagram', 'executedin', 'exitfullscreen', 'exportcsv',
+            'fullscreen', 'notables', 'presetselect', 'queryok', 'resetdb', 'rows', 'runsql',
             'schematables', 'sqleditor', 'stepempty', 'stepsql', 'toolbar', 'truncated', 'views',
         ];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
@@ -249,6 +250,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const datasetSel = el.querySelector('[data-region="dataset-select"]');
     const presetSel = el.querySelector('[data-region="preset-select"]');
     const versionBadge = el.querySelector('[data-region="sqlite-version"]');
+    const root = el.querySelector('.dblab-workspace');
+    el.querySelector('[role="toolbar"]')?.append(fullscreenButton({root, label: strings.fullscreen,
+        exitLabel: strings.exitfullscreen, className: 'btn btn-outline-secondary'}));
 
     let currentSeedSql = cfg.customSchemaSql || activeDataset.sql;
     let db = await createDatabase(sqljsBase, currentSeedSql);
