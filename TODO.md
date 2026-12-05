@@ -8,9 +8,9 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.0.0 (SQLite 3.54 u pregledaču preko `sql.js`, ER dijagram iz šeme, Query Stepper, 6 skupova
-podataka, 25 preseta), `tiny_dblab` 1.0.0, `qtype_dblab` 1.0.0 (režimi `select_result`, `ddl_schema`, `dml_state`,
-`sql_constraints`; serverska provera preko `PDO_SQLITE`), sva tri čista.
+Stanje: `filter_dblab` 1.1.0 plus faza D1 koja čeka izdanje `1.2.0` (SQLite 3.54 u pregledaču preko `sql.js`, ER
+dijagram iz šeme, Query Stepper, 6 skupova podataka, 35 preseta), `tiny_dblab` 1.0.0, `qtype_dblab` 1.0.0 (režimi
+`select_result`, `ddl_schema`, `dml_state`, `sql_constraints`; serverska provera preko `PDO_SQLITE`), sva tri čista.
 
 Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
@@ -34,36 +34,22 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 | Tema (V) | Pokrivenost | Šta fali |
 |---|---|---|
 | Sažimanje i grupisanje (8) | ✅ | – |
-| Spojevi (16) | ✅ | preset za `RIGHT` i `FULL OUTER JOIN` (SQLite ≥ 3.39 ih ima) |
-| Podupiti i skupovne operacije (10) | ✅ | `MINUS` iz plana je u SQLite-u `EXCEPT`; `INTERSECT` preset |
-| Promena sadržaja (6) | ✅ | `INSERT … SELECT` preset |
-| Indeksi, pogledi, okidači (8) | ~50 % | **`EXPLAIN QUERY PLAN` vizuelno** (sa i bez indeksa, redosled kolona u složenom indeksu), **okidači** (preset i provera), ažuriranje kroz pogled (`INSTEAD OF` okidač) |
+| Spojevi (16) | ✅ | – |
+| Podupiti i skupovne operacije (10) | ✅ | – |
+| Promena sadržaja (6) | ✅ | – |
+| Indeksi, pogledi, okidači (8) | ✅ | – |
 | Funkcije, procedure, kursori (14) | **0 %** | SQLite nema uskladištene procedure, funkcije u SQL-u ni kursore; plan traži T-SQL ili PL/SQL |
-| Upravljačke naredbe (6) | ~20 % | **transakcije** (`BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`) kao vežba, **korisnici i prava** (`CREATE USER`, `GRANT`, `REVOKE`), **rezervna kopija i oporavak** |
+| Upravljačke naredbe (6) | ~65 % | **korisnici i prava** (`CREATE USER`, `GRANT`, `REVOKE`) |
 
 ---
 
 ## 2. Faze
 
+Faza D1 (indeksi, okidači, transakcije, rezervne kopije) je urađena.
+
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### D1: Indeksi, okidači, transakcije, rezervne kopije u SQLite-u (`1.1.0`, M)
-
-- **Plan izvršavanja**: dugme „Plan“ prikazuje `EXPLAIN QUERY PLAN` kao stablo (SCAN tabela, SEARCH sa indeksom,
-  privremeno B-stablo za `ORDER BY`), pored broja pročitanih redova (`sqlite3_stmt_status` nije dostupan u `sql.js`;
-  meriti preko `COUNT` ili prikazati samo plan). Preset `indexes_plan` (isti upit pre i posle `CREATE INDEX`, složen
-  indeks `(a, b)` koji pomaže `WHERE a = ?` ali ne `WHERE b = ?`).
-- **Okidači**: preseti `trigger_audit` (dnevnik izmena), `trigger_integrity` (zabrana negativne zalihe sa `RAISE`),
-  `view_instead_of` (ažuriranje kroz pogled). qtype: `ddl_schema` proverava i okidače i poglede (proveriti da li već
-  proverava; ako ne, dodati), `dml_state` posle akcije koja okida okidač.
-- **Transakcije**: dve sesije (dve kartice uređivača nad istom bazom, kao dva korisnika) da se vidi izolacija i
-  zaključavanje; `ROLLBACK` vraća stanje; `SAVEPOINT`. Preset `transactions_bank` (prenos novca, greška u sredini).
-- **Rezervna kopija i oporavak**: „Izvezi bazu“ (SQL dump i `.sqlite` fajl), „Uvezi bazu“; vežba „obrisan sadržaj,
-  vrati iz kopije“.
-- **Preseti dijalekta**: `except_minus` (sa napomenom da je `MINUS` Oracle naziv), `intersect`, `right_full_join`,
-  `insert_select`.
-
-### D2: Server mod: MySQL/MariaDB preko codelab-runner-a (`1.2.0`, L) **[dizajn]**
+### D2: Server mod: MySQL/MariaDB preko codelab-runner-a (`1.3.0`, L) **[dizajn]**
 
 Teme III razreda „Funkcije, procedure, kursori“ (14 časova) i „Upravljačke naredbe“ (korisnici, prava) ne mogu u
 SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije isti izvršni put.
@@ -79,7 +65,7 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
   i SQL Server (plan Veb programiranja IV koristi SQL Server, a BP ostavlja izbor nastavniku: „T-SQL, PL/SQL …“);
   (c) šta kad runner nije podešen (vežba se prikazuje sa porukom, kao u CodeLab-u).
 
-### D3: Konceptualni ER model (`1.3.0`, L) **[dizajn]**
+### D3: Konceptualni ER model (`1.4.0`, L) **[dizajn]**
 
 - **Editor ER dijagrama u Čenovoj notaciji**: entitet (jak, slab), atribut (ključni, višeznačni, izvedeni, složen),
   veza (stepen, kardinalnost 1:1, 1:N, M:N, participacija obavezna/opciona), generalizacija/specijalizacija (ISA,
@@ -93,7 +79,7 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
 - **Pitanje za maintainera**: da li proširiti postojeći `erdiagram.js` (deli se sa `tiny_codelab`, `VENDOR.json`) ili
   napraviti poseban konceptualni editor; i notacija (Čen ili vrane noge za oba nivoa).
 
-### D4: Relaciona algebra i normalizacija (`1.4.0`, M)
+### D4: Relaciona algebra i normalizacija (`1.5.0`, M)
 
 - **Relaciona algebra**: unos izraza (σ, π, ⋈, ⋈θ, ∪, ∩, −, ×, ρ, ÷; i ASCII oblik `select[cond](R)`), prevod u SQL i
   izvršavanje nad istim skupom podataka, stablo izraza; obrnuto: za jednostavan SQL prikaži izraz. qtype režim
@@ -105,7 +91,7 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
 - **Preseti**: `ra_basics`, `ra_join`, `fd_closure`, `normalize_to_3nf` (proširenje postojećeg
   `skola_normalization_3nf`).
 
-### D5: ORM i jedinično testiranje baze (`1.5.0`, M) **[dizajn]**
+### D5: ORM i jedinično testiranje baze (`1.6.0`, M) **[dizajn]**
 
 - **ORM pogled** (Veb programiranje IV, RSP IV): za tabelu prikaz klase modela (C# ili JS) i mapiranje kolona,
   navigacionih svojstava i stranih ključeva; LINQ ili ORM izraz pored SQL-a koji generiše (`Where`, `OrderBy`,
@@ -129,10 +115,9 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
 
 | Verzija | Faze | Zašto |
 |---|---|---|
-| `1.1.0` | D1 | mali posao u postojećem motoru, pokriva temu indeksa, okidača i transakcija |
-| `1.2.0` | D2 | 20 časova III razreda danas nema alat |
-| `1.3.0` | D3 | konceptualni model je 18 časova II razreda |
-| `1.4.0` | D4 | relacioni model i normalizacija |
+| `1.3.0` | D2 | 20 časova III razreda danas nema alat |
+| `1.4.0` | D3 | konceptualni model je 18 časova II razreda |
+| `1.5.0` | D4 | relacioni model i normalizacija |
 | kasnije | D5, D6 | ORM, testovi, zaokruživanje |
 
 ## 4. Pre početka

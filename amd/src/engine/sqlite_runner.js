@@ -96,19 +96,14 @@ export const getSqlModule = (sqljsBase) => {
 };
 
 /**
- * Create an isolated in-memory SQLite database with foreign keys enabled and optional seed SQL.
+ * Wrap a sql.js database in the handle used by the workspace.
  *
- * @param {string} sqljsBase Base URL to filter/dblab/thirdparty/sqljs
- * @param {string} [seedSql=''] Optional CREATE TABLE / INSERT statements
- * @returns {Promise<Object>} Database handle wrapper
+ * @param {Object} SQL The sql.js module
+ * @param {Object} db SQL.Database instance
+ * @returns {Object} Database handle wrapper
  */
-export const createDatabase = async(sqljsBase, seedSql = '') => {
-    const SQL = await getSqlModule(sqljsBase);
-    const db = new SQL.Database();
+const wrapDatabase = (SQL, db) => {
     db.run('PRAGMA foreign_keys = ON;');
-    if (seedSql && seedSql.trim()) {
-        db.run(seedSql);
-    }
     return {
         /**
          * Execute SQL statements and return result sets capped at maxRows.
@@ -129,6 +124,71 @@ export const createDatabase = async(sqljsBase, seedSql = '') => {
             });
         },
         /**
+         * Visit the statements of a script one at a time, as SQLite itself splits them.
+         *
+         * Each statement is compiled only after the previous visit, so it sees the tables created before it.
+         *
+         * @param {string} sql SQL script
+         * @param {Function} visit Called with {sql, run()} for every statement
+         */
+        eachStatement(sql, visit) {
+            for (const statement of db.iterateStatements(sql)) {
+                visit({
+                    sql: statement.getSQL(),
+                    run() {
+                        // The first step performs the whole change of a statement which writes.
+                        statement.step();
+                        statement.reset();
+                    },
+                });
+            }
+        },
+        /**
+         * Whether a transaction is open on this connection.
+         *
+         * @returns {boolean}
+         */
+        inTransaction() {
+            try {
+                db.exec('BEGIN');
+            } catch (e) {
+                return true;
+            }
+            db.exec('ROLLBACK');
+            return false;
+        },
+        /**
+         * The database as the bytes of a SQLite file.
+         *
+         * @returns {Uint8Array}
+         */
+        exportBytes() {
+            return db.export();
+        },
+        /**
+         * Open a second connection to the same database, as a second user would.
+         *
+         * sql.js names the file of a new database after Math.random(), so the name of this one is replayed.
+         *
+         * @returns {Object} Database handle wrapper
+         */
+        openSession() {
+            const number = Number(db.filename.replace(/\D/g, ''));
+            const random = Math.random;
+            let second;
+            Math.random = () => (number + 0.5) / 4294967295;
+            try {
+                second = new SQL.Database();
+            } finally {
+                Math.random = random;
+            }
+            if (second.filename !== db.filename) {
+                second.close();
+                throw new Error('Cannot open a second session with this sql.js build');
+            }
+            return wrapDatabase(SQL, second);
+        },
+        /**
          * Return the SQLite engine version string.
          *
          * @returns {string}
@@ -141,7 +201,46 @@ export const createDatabase = async(sqljsBase, seedSql = '') => {
          * Close and free WASM memory for this database instance.
          */
         close() {
-            db.close();
+            try {
+                db.close();
+            } catch (e) {
+                // Sessions share one file, which the first of them to close has already removed.
+                db.db = null;
+            }
         },
     };
 };
+
+/**
+ * Build a database handle from a loaded sql.js module.
+ *
+ * @param {Object} SQL The sql.js module
+ * @param {string|Uint8Array} [seed=''] SQL script, or the bytes of a SQLite database file
+ * @returns {Object} Database handle wrapper
+ */
+export const openDatabase = (SQL, seed = '') => {
+    const isFile = typeof seed !== 'string';
+    const db = isFile ? new SQL.Database(seed) : new SQL.Database();
+    try {
+        const handle = wrapDatabase(SQL, db);
+        if (isFile) {
+            // Fails here, not later, when the file is damaged.
+            db.exec('SELECT COUNT(*) FROM sqlite_master');
+        } else if (seed.trim()) {
+            db.run(seed);
+        }
+        return handle;
+    } catch (err) {
+        db.close();
+        throw err;
+    }
+};
+
+/**
+ * Create an isolated in-memory SQLite database with foreign keys enabled and optional seed.
+ *
+ * @param {string} sqljsBase Base URL to filter/dblab/thirdparty/sqljs
+ * @param {string|Uint8Array} [seed=''] SQL script, or the bytes of a SQLite database file
+ * @returns {Promise<Object>} Database handle wrapper
+ */
+export const createDatabase = async(sqljsBase, seed = '') => openDatabase(await getSqlModule(sqljsBase), seed);

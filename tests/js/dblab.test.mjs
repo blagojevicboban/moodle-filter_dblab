@@ -73,8 +73,8 @@ test('all 6 built-in datasets load with foreign keys enabled and pass introspect
     }
 });
 
-test('all 25 presets execute cleanly against their dataset and return non-empty results', () => {
-    assert.equal(PRESETS.length, 25);
+test('all 35 presets execute cleanly against their dataset and return non-empty results', () => {
+    assert.equal(PRESETS.length, 35);
     for (const preset of PRESETS) {
         const ds = DATASETS[preset.dataset];
         assert.ok(ds, `Missing dataset ${preset.dataset} for ${preset.id}`);

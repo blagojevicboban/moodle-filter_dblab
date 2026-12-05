@@ -27,6 +27,9 @@
     * showSchemaTree - Whether the left schema panel is visible
     * showErDiagram - Whether the ER diagram toggle button is visible
     * allowStepper - Whether the Step button is visible
+    * allowPlan - Whether the query plan button is visible
+    * allowSessions - Whether a second session can be opened
+    * allowBackup - Whether the database can be exported and imported
     * datasets - Array of {id, label, selected}
     * presets - Array of {id, label}
 
@@ -39,6 +42,9 @@
         "showSchemaTree": true,
         "showErDiagram": true,
         "allowStepper": true,
+        "allowPlan": true,
+        "allowSessions": true,
+        "allowBackup": true,
         "datasets": [{"id": "skola", "label": "School", "selected": true}],
         "presets": [{"id": "skola_select_where", "label": "01. SELECT & WHERE"}]
     }
@@ -72,6 +78,15 @@
             {{#allowStepper}}
             <button type="button" class="btn btn-outline-primary" data-action="step">{{#str}}stepsql, filter_dblab{{/str}}</button>
             {{/allowStepper}}
+            {{#allowPlan}}
+            <button type="button" class="btn btn-outline-primary" data-action="plan">{{#str}}planquery, filter_dblab{{/str}}</button>
+            {{/allowPlan}}
+            {{#allowSessions}}
+            <button type="button" class="btn btn-outline-secondary" data-action="toggle-sessions" aria-pressed="false">{{#str}}secondsession, filter_dblab{{/str}}</button>
+            {{/allowSessions}}
+            {{#allowBackup}}
+            <button type="button" class="btn btn-outline-secondary" data-action="toggle-backup" aria-pressed="false">{{#str}}backup, filter_dblab{{/str}}</button>
+            {{/allowBackup}}
             {{^isReadonly}}
             <button type="button" class="btn btn-outline-secondary" data-action="reset">{{#str}}resetdb, filter_dblab{{/str}}</button>
             {{/isReadonly}}
@@ -85,6 +100,17 @@
     <div class="dblab-er-panel border-bottom p-2 d-none" data-region="er-host"></div>
     {{/showErDiagram}}
     {{^isErOnly}}
+    {{#allowBackup}}
+    <div class="border-bottom p-2 d-none" data-region="backup-bar">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="export-sql">{{#str}}exportsql, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="export-file">{{#str}}exportdbfile, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="import">{{#str}}importdb, filter_dblab{{/str}}</button>
+            <input type="file" class="d-none" accept=".sql,.sqlite,.db" data-region="import-file" aria-label="{{#str}}importdb, filter_dblab{{/str}}">
+            <span class="small text-muted">{{#str}}backuphelp, filter_dblab{{/str}}</span>
+        </div>
+    </div>
+    {{/allowBackup}}
     <div class="dblab-split">
         {{#showSchemaTree}}
         <aside class="dblab-sidebar border-end p-2" aria-label="{{#str}}schematables, filter_dblab{{/str}}">
@@ -93,6 +119,13 @@
         </aside>
         {{/showSchemaTree}}
         <div class="dblab-main p-2">
+            {{#allowSessions}}
+            <div class="btn-group btn-group-sm mb-2 d-none" role="group" aria-label="{{#str}}sessions, filter_dblab{{/str}}" data-region="session-bar">
+                <button type="button" class="btn btn-primary" data-session="0" aria-pressed="true">{{#str}}sessiona, filter_dblab{{/str}}<span class="badge bg-warning text-dark ms-1 d-none" data-region="session-tx">TX</span></button>
+                <button type="button" class="btn btn-outline-secondary" data-session="1" aria-pressed="false">{{#str}}sessionb, filter_dblab{{/str}}<span class="badge bg-warning text-dark ms-1 d-none" data-region="session-tx">TX</span></button>
+            </div>
+            {{/allowSessions}}
+            <div class="alert alert-warning py-1 px-2 small mb-2 d-none" role="status" data-region="tx-badge">{{#str}}transactionopen, filter_dblab{{/str}}</div>
             <div class="dblab-editor-wrap position-relative mb-2">
                 <label class="visually-hidden" for="{{id}}-sql">{{#str}}sqleditor, filter_dblab{{/str}}</label>
                 <textarea id="{{id}}-sql" class="form-control font-monospace dblab-sql-input" rows="7" data-region="sql-input" {{#isReadonly}}readonly{{/isReadonly}}>{{starterSql}}</textarea>

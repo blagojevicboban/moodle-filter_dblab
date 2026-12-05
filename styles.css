@@ -668,3 +668,12 @@ html.dblab-noscroll body {
 .dblab-workspace.dblab-fullscreen .dblab-sql-input {
     min-height: 35vh;
 }
+
+/* Query plan tree. */
+.dblab-plan-list {
+    padding-left: 1.25rem;
+}
+
+.dblab-plan-list li {
+    margin-bottom: .15rem;
+}
