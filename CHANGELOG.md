@@ -2,6 +2,15 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.2.0] - 2026-12-06
+
+### Added
+- Relational algebra editor: selection, projection, renaming, joins, set operators and division, with an expression tree, row counts and the SQL translation. A simple query can be written as algebra.
+- Normalization: attribute closures, candidate keys, minimal cover, highest normal form, 3NF decomposition and a check of an own decomposition.
+- Query plan as a tree, a second session on the same database, and export and import of SQL dumps and `.sqlite` files.
+- Views, indexes and triggers in the schema tree.
+- Presets 26-39.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added

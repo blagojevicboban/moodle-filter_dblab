@@ -8,8 +8,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.1.0 plus faze D1 i D4 koje čekaju izdanje `1.2.0` (SQLite 3.54 u pregledaču preko `sql.js`, ER
-dijagram iz šeme, Query Stepper, relaciona algebra, normalizacija, 6 skupova podataka, 39 preseta), `tiny_dblab` 1.0.0, `qtype_dblab` 1.0.0 (režimi
+Stanje: `filter_dblab` 1.2.0 (sa fazama D1 i D4; SQLite 3.54 u pregledaču preko `sql.js`, ER
+dijagram iz šeme, Query Stepper, relaciona algebra, normalizacija, 6 skupova podataka, 39 preseta), `tiny_dblab` 1.1.0, `qtype_dblab` 1.1.0 (režimi
 `select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`; serverska provera preko
 `PDO_SQLITE`), sva tri čista.
 
