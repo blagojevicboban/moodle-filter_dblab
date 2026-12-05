@@ -1,4 +1,4 @@
-# DBLab SQLite Sandbox Filter (`filter_dblab`)
+# DBLab Viewer Filter (`filter_dblab`)
 
 [![Moodle Plugin CI](https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml/badge.svg)](https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml)
 ![Moodle 4.5 - 5.3](https://img.shields.io/badge/Moodle-4.5%20--%205.3-orange)
