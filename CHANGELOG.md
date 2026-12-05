@@ -2,6 +2,14 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- Full screen button for the workspace, as in the CodeLab and Algorithm plugins.
+
+### Changed
+- The filter is now called DBLab Viewer.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added
