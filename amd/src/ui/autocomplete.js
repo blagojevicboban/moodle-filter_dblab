@@ -80,7 +80,9 @@ const buildCandidates = (schema, tableRef, prefix) => {
 
     tables.forEach((t) => add(t.name, 'tbl'));
     tables.forEach((t) => t.columns.forEach((c) => add(c.name, 'col')));
-    SQL_KEYWORDS.forEach((kw) => add(kw, 'kw'));
+    if (!schema?.noKeywords) {
+        SQL_KEYWORDS.forEach((kw) => add(kw, 'kw'));
+    }
     return out.slice(0, 12);
 };
 

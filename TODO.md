@@ -8,9 +8,10 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.1.0 plus faza D1 koja čeka izdanje `1.2.0` (SQLite 3.54 u pregledaču preko `sql.js`, ER
-dijagram iz šeme, Query Stepper, 6 skupova podataka, 35 preseta), `tiny_dblab` 1.0.0, `qtype_dblab` 1.0.0 (režimi
-`select_result`, `ddl_schema`, `dml_state`, `sql_constraints`; serverska provera preko `PDO_SQLITE`), sva tri čista.
+Stanje: `filter_dblab` 1.1.0 plus faze D1 i D4 koje čekaju izdanje `1.2.0` (SQLite 3.54 u pregledaču preko `sql.js`, ER
+dijagram iz šeme, Query Stepper, relaciona algebra, normalizacija, 6 skupova podataka, 39 preseta), `tiny_dblab` 1.0.0, `qtype_dblab` 1.0.0 (režimi
+`select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`; serverska provera preko
+`PDO_SQLITE`), sva tri čista.
 
 Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
@@ -24,7 +25,7 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 |---|---|---|---|
 | Osnovni pojmovi (3 + 6) | ~50 % | SUBP u pregledaču, stablo šeme | – (teorija) |
 | Konceptualni model (6 + 12) | ~25 % | ER dijagram **izveden iz tabela** (vrane noge, `+ Table`, `+ Relation N:M`) | **konceptualni ER editor** (Čenova notacija: entitet, atribut, ključ, veza sa kardinalnošću i participacijom, slabi entitet, **generalizacija/specijalizacija**, **agregacija**) i ocenjivanje ER dijagrama |
-| Relacioni model (7 + 16) | ~35 % | ograničenja, `skola_normalization_3nf` | **relaciona algebra** (σ, π, ⋈, ∪, −, ×, ρ) sa izvršavanjem, **prevođenje ER → relacioni** (provera), **funkcionalne zavisnosti i normalizacija** (zatvorenje, ključevi kandidati, prepoznavanje 1NF/2NF/3NF, dekompozicija) |
+| Relacioni model (7 + 16) | ~80 % | ograničenja, `skola_normalization_3nf`, relaciona algebra, funkcionalne zavisnosti i normalizacija (alat i qtype) | **prevođenje ER → relacioni** (provera), sa D3 |
 | Osnove SQL-a (3) | ✅ | DDL/DML/upiti | DCL i TCL kao pojmovi (SQLite nema `GRANT`) |
 | Definisanje strukture (6 + 14) | ✅ | `CREATE`, `ALTER`, ograničenja, `ddl_schema` | prikaz definicije tabele kao vežba |
 | Upiti nad jednom tabelom (10 + 22) | ✅ | `SELECT`, `WHERE`, `ORDER BY`, `DISTINCT`, `LIMIT`, funkcije | funkcije konverzije (dijalekt: SQLite ima `CAST`, nema `TO_CHAR`; dokumentovati) |
@@ -45,7 +46,7 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 ## 2. Faze
 
-Faza D1 (indeksi, okidači, transakcije, rezervne kopije) je urađena.
+Faze D1 (indeksi, okidači, transakcije, rezervne kopije) i D4 (relaciona algebra, normalizacija) su urađene.
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
@@ -79,19 +80,7 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
 - **Pitanje za maintainera**: da li proširiti postojeći `erdiagram.js` (deli se sa `tiny_codelab`, `VENDOR.json`) ili
   napraviti poseban konceptualni editor; i notacija (Čen ili vrane noge za oba nivoa).
 
-### D4: Relaciona algebra i normalizacija (`1.5.0`, M)
-
-- **Relaciona algebra**: unos izraza (σ, π, ⋈, ⋈θ, ∪, ∩, −, ×, ρ, ÷; i ASCII oblik `select[cond](R)`), prevod u SQL i
-  izvršavanje nad istim skupom podataka, stablo izraza; obrnuto: za jednostavan SQL prikaži izraz. qtype režim
-  `ra_result` (rezultat kao `select_result`).
-- **Normalizacija**: unos relacije i funkcionalnih zavisnosti; alat računa zatvorenje atributa, ključeve kandidate,
-  minimalno pokrivanje, prepoznaje 1NF/2NF/3NF (i BCNF informativno) sa objašnjenjem koja zavisnost krši formu
-  (delimična, tranzitivna), predlaže dekompoziciju i proverava spoj bez gubitaka. qtype: učenik upisuje ključeve
-  kandidate, normalnu formu i dekompoziciju; server proverava.
-- **Preseti**: `ra_basics`, `ra_join`, `fd_closure`, `normalize_to_3nf` (proširenje postojećeg
-  `skola_normalization_3nf`).
-
-### D5: ORM i jedinično testiranje baze (`1.6.0`, M) **[dizajn]**
+### D5: ORM i jedinično testiranje baze (`1.5.0`, M) **[dizajn]**
 
 - **ORM pogled** (Veb programiranje IV, RSP IV): za tabelu prikaz klase modela (C# ili JS) i mapiranje kolona,
   navigacionih svojstava i stranih ključeva; LINQ ili ORM izraz pored SQL-a koji generiše (`Where`, `OrderBy`,
@@ -117,7 +106,6 @@ SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije i
 |---|---|---|
 | `1.3.0` | D2 | 20 časova III razreda danas nema alat |
 | `1.4.0` | D3 | konceptualni model je 18 časova II razreda |
-| `1.5.0` | D4 | relacioni model i normalizacija |
 | kasnije | D5, D6 | ORM, testovi, zaokruživanje |
 
 ## 4. Pre početka

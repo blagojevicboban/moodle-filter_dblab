@@ -30,6 +30,10 @@
     * allowPlan - Whether the query plan button is visible
     * allowSessions - Whether a second session can be opened
     * allowBackup - Whether the database can be exported and imported
+    * showLanguages - Whether the editor language can be chosen
+    * languages - Array of {id, selected, and a flag named as the id}
+    * allowAlgebra - Whether the relational algebra editor is offered
+    * allowFromSql - Whether SQL can be written as an expression
     * datasets - Array of {id, label, selected}
     * presets - Array of {id, label}
 
@@ -45,6 +49,10 @@
         "allowPlan": true,
         "allowSessions": true,
         "allowBackup": true,
+        "showLanguages": true,
+        "languages": [{"id": "sql", "sql": true, "selected": true}, {"id": "ra", "ra": true, "selected": false}],
+        "allowAlgebra": true,
+        "allowFromSql": true,
         "datasets": [{"id": "skola", "label": "School", "selected": true}],
         "presets": [{"id": "skola_select_where", "label": "01. SELECT & WHERE"}]
     }
@@ -69,23 +77,31 @@
                 <option value="{{id}}">{{label}}</option>
                 {{/presets}}
             </select>
+            {{#showLanguages}}
+            <label class="visually-hidden" for="{{id}}-lang">{{#str}}language, filter_dblab{{/str}}</label>
+            <select id="{{id}}-lang" class="form-select form-select-sm dblab-select" data-region="language-select">
+                {{#languages}}
+                <option value="{{id}}" {{#selected}}selected{{/selected}}>{{#sql}}SQL{{/sql}}{{#ra}}{{#str}}lang_ra, filter_dblab{{/str}}{{/ra}}{{#fd}}{{#str}}lang_fd, filter_dblab{{/str}}{{/fd}}</option>
+                {{/languages}}
+            </select>
+            {{/showLanguages}}
             {{/isErOnly}}
             {{/isReadonly}}
         </div>
         <div class="btn-group btn-group-sm" role="toolbar" aria-label="{{#str}}toolbar, filter_dblab{{/str}}">
             {{^isErOnly}}
-            <button type="button" class="btn btn-primary" data-action="run">{{#str}}runsql, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-primary" data-action="run"><span data-only="sql">{{#str}}runsql, filter_dblab{{/str}}</span><span class="d-none" data-only="ra">{{#str}}runra, filter_dblab{{/str}}</span><span class="d-none" data-only="fd">{{#str}}runfd, filter_dblab{{/str}}</span></button>
             {{#allowStepper}}
-            <button type="button" class="btn btn-outline-primary" data-action="step">{{#str}}stepsql, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-primary" data-only="sql" data-action="step">{{#str}}stepsql, filter_dblab{{/str}}</button>
             {{/allowStepper}}
             {{#allowPlan}}
-            <button type="button" class="btn btn-outline-primary" data-action="plan">{{#str}}planquery, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-primary" data-only="sql" data-action="plan">{{#str}}planquery, filter_dblab{{/str}}</button>
             {{/allowPlan}}
             {{#allowSessions}}
-            <button type="button" class="btn btn-outline-secondary" data-action="toggle-sessions" aria-pressed="false">{{#str}}secondsession, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-only="sql" data-action="toggle-sessions" aria-pressed="false">{{#str}}secondsession, filter_dblab{{/str}}</button>
             {{/allowSessions}}
             {{#allowBackup}}
-            <button type="button" class="btn btn-outline-secondary" data-action="toggle-backup" aria-pressed="false">{{#str}}backup, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-only="sql" data-action="toggle-backup" aria-pressed="false">{{#str}}backup, filter_dblab{{/str}}</button>
             {{/allowBackup}}
             {{^isReadonly}}
             <button type="button" class="btn btn-outline-secondary" data-action="reset">{{#str}}resetdb, filter_dblab{{/str}}</button>
@@ -125,6 +141,33 @@
                 <button type="button" class="btn btn-outline-secondary" data-session="1" aria-pressed="false">{{#str}}sessionb, filter_dblab{{/str}}<span class="badge bg-warning text-dark ms-1 d-none" data-region="session-tx">TX</span></button>
             </div>
             {{/allowSessions}}
+            {{#allowAlgebra}}
+            <div class="d-none" data-only="ra">
+                <div class="d-flex flex-wrap align-items-center gap-1 mb-2" role="group" aria-label="{{#str}}raoperators, filter_dblab{{/str}}">
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="σ[]">σ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="π[]">π</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="ρ[]">ρ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈ ">⋈</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈[]">⋈θ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" × ">×</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∪ ">∪</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∩ ">∩</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" − ">−</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ÷ ">÷</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∧ ">∧</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∨ ">∨</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="¬ ">¬</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≠ ">≠</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≤ ">≤</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≥ ">≥</button>
+                    {{#allowFromSql}}
+                    <button type="button" class="btn btn-outline-primary btn-sm ms-2" data-action="from-sql">{{#str}}fromsql, filter_dblab{{/str}}</button>
+                    {{/allowFromSql}}
+                </div>
+                <div class="small text-muted mb-2">{{#str}}rahelp, filter_dblab{{/str}}</div>
+            </div>
+            {{/allowAlgebra}}
+            <div class="small text-muted mb-2 d-none" data-only="fd">{{#str}}fdhelp, filter_dblab{{/str}}</div>
             <div class="alert alert-warning py-1 px-2 small mb-2 d-none" role="status" data-region="tx-badge">{{#str}}transactionopen, filter_dblab{{/str}}</div>
             <div class="dblab-editor-wrap position-relative mb-2">
                 <label class="visually-hidden" for="{{id}}-sql">{{#str}}sqleditor, filter_dblab{{/str}}</label>

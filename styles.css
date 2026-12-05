@@ -670,6 +670,11 @@ html.dblab-noscroll body {
 }
 
 /* Query plan tree. */
+.dblab-ra-sql {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
 .dblab-plan-list {
     padding-left: 1.25rem;
 }
