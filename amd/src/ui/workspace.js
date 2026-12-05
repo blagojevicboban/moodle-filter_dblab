@@ -26,9 +26,13 @@ import Templates from 'core/templates';
 import {createDatabase} from '../engine/sqlite_runner';
 import {introspectDatabase} from '../engine/sqlddl_sqlite';
 import {buildQuerySteps} from '../engine/query_stepper';
+import {explainScript} from '../engine/query_plan';
+import {dumpSql, isSqliteFile, MAX_IMPORT_BYTES} from '../engine/backup';
 import {getDataset, listDatasets} from '../datasets';
 import {PRESETS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
+import {renderPlans} from './plan_view';
+import {downloadFile} from './download';
 import {attachAutocomplete} from './autocomplete';
 import {fullscreenButton} from '../fullscreen';
 
@@ -45,8 +49,10 @@ const loadStrings = async() => {
         const keys = [
             'dataset_biblioteka', 'dataset_bolnica', 'dataset_filmovi', 'dataset_kompanija',
             'dataset_prodavnica', 'dataset_skola', 'diffstatus', 'erdiagram', 'executedin', 'exitfullscreen', 'exportcsv',
-            'fullscreen', 'notables', 'presetselect', 'queryok', 'resetdb', 'rows', 'runsql',
-            'schematables', 'sqleditor', 'stepempty', 'stepsql', 'toolbar', 'truncated', 'views',
+            'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
+            'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp', 'presetselect', 'queryok',
+            'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor', 'stepempty', 'stepsql', 'toolbar',
+            'transactionopen', 'triggers', 'truncated', 'views',
         ];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
         cachedStrings = {};
@@ -132,11 +138,15 @@ const renderSchemaTree = (host, schema, textarea, strings) => {
         host.appendChild(card);
     }
 
-    if (schema.views.length) {
-        const vh = document.createElement('div');
-        vh.className = 'small fw-semibold text-muted mt-2';
-        vh.textContent = `${strings.views}: ${schema.views.join(', ')}`;
-        host.appendChild(vh);
+    for (const [label, names] of [
+        [strings.views, schema.views], [strings.indexes, schema.indexes], [strings.triggers, schema.triggers],
+    ]) {
+        if (names.length) {
+            const line = document.createElement('div');
+            line.className = 'small fw-semibold text-muted mt-2 text-break';
+            line.textContent = `${label}: ${names.join(', ')}`;
+            host.appendChild(line);
+        }
     }
 };
 
@@ -214,6 +224,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const showErDiagram = cfg.ui?.showErDiagram !== false;
     const allowStepper = cfg.ui?.allowStepper !== false;
     const maxRows = cfg.ui?.maxRows || 500;
+    const allowPlan = cfg.ui?.allowPlan !== false;
+    const allowSessions = !isReadonly && cfg.ui?.allowSessions !== false;
+    const allowBackup = !isReadonly && cfg.ui?.allowBackup !== false;
 
     const datasetOptions = listDatasets().map((d) => ({
         id: d.id,
@@ -233,6 +246,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         showSchemaTree,
         showErDiagram,
         allowStepper,
+        allowPlan,
+        allowSessions,
+        allowBackup,
         datasets: datasetOptions,
         presets: presetOptions,
     });
@@ -247,6 +263,13 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const runBtn = el.querySelector('[data-action="run"]');
     const stepBtn = el.querySelector('[data-action="step"]');
     const resetBtn = el.querySelector('[data-action="reset"]');
+    const planBtn = el.querySelector('[data-action="plan"]');
+    const sessionsBtn = el.querySelector('[data-action="toggle-sessions"]');
+    const sessionBar = el.querySelector('[data-region="session-bar"]');
+    const txBadge = el.querySelector('[data-region="tx-badge"]');
+    const backupBtn = el.querySelector('[data-action="toggle-backup"]');
+    const backupBar = el.querySelector('[data-region="backup-bar"]');
+    const importInput = el.querySelector('[data-region="import-file"]');
     const datasetSel = el.querySelector('[data-region="dataset-select"]');
     const presetSel = el.querySelector('[data-region="preset-select"]');
     const versionBadge = el.querySelector('[data-region="sqlite-version"]');
@@ -258,13 +281,38 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     let db = await createDatabase(sqljsBase, currentSeedSql);
     let schema = introspectDatabase(db);
     let erInstance = null;
+    // Session A is db itself; session B is a second connection to the same database, opened on demand.
+    let second = null;
+    let active = 0;
+    const drafts = [null, null];
+    const outputs = [[], []];
 
     if (versionBadge) {
         versionBadge.textContent = `SQLite ${db.version()}`;
     }
 
+    const connection = () => active === 1 ? second : db;
+
+    const syncTransactionUi = () => {
+        const open = [db, second].map((c) => Boolean(c) && c.inTransaction());
+        txBadge?.classList.toggle('d-none', !open[active]);
+        sessionBar?.querySelectorAll('[data-session]').forEach((btn) => {
+            const index = Number(btn.dataset.session);
+            btn.classList.toggle('btn-primary', index === active);
+            btn.classList.toggle('btn-outline-secondary', index !== active);
+            btn.setAttribute('aria-pressed', String(index === active));
+            btn.querySelector('[data-region="session-tx"]').classList.toggle('d-none', !open[index]);
+        });
+    };
+
     const syncSchemaUi = () => {
-        schema = introspectDatabase(db);
+        syncTransactionUi();
+        try {
+            schema = introspectDatabase(connection());
+        } catch (err) {
+            // The other session holds a lock which stops reading: keep the last schema.
+            return;
+        }
         if (schemaHost) {
             renderSchemaTree(schemaHost, schema, textarea, strings);
         }
@@ -297,29 +345,150 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         attachAutocomplete(textarea, acList, () => schema);
     }
 
+    const showError = (err) => {
+        const message = err?.message || String(err);
+        renderError(output, /database( table)? is locked/.test(message) ? `${message}. ${strings.lockedhint}` : message);
+    };
+
+    const showMessage = (text, kind = 'success') => {
+        const box = document.createElement('div');
+        box.className = `alert alert-${kind} py-1 px-2 mb-0 small`;
+        box.setAttribute('role', 'status');
+        box.textContent = text;
+        output.replaceChildren(box);
+    };
+
     const runQuery = () => {
         if (!textarea || !output) {
             return;
         }
         const t0 = performance.now();
         try {
-            const results = db.exec(textarea.value, maxRows);
+            const results = connection().exec(textarea.value, maxRows);
             renderResultGrid(output, results, performance.now() - t0, strings);
-            syncSchemaUi();
         } catch (err) {
-            renderError(output, err);
+            showError(err);
         }
+        // Statements before a failing one have already run.
+        syncSchemaUi();
     };
 
-    const resetDatabase = async(newSeedSql = currentSeedSql) => {
-        currentSeedSql = newSeedSql;
+    const showPlan = () => {
+        if (!textarea || !output) {
+            return;
+        }
+        try {
+            const {plans, error} = explainScript(connection(), textarea.value);
+            renderPlans(output, plans, error, strings);
+        } catch (err) {
+            showError(err);
+        }
+        syncTransactionUi();
+    };
+
+    const showSession = (index) => {
+        if (index === active || !textarea || !output) {
+            return;
+        }
+        drafts[active] = textarea.value;
+        outputs[active] = [...output.childNodes];
+        active = index;
+        textarea.value = drafts[active] ?? textarea.value;
+        output.replaceChildren(...outputs[active]);
+        syncSchemaUi();
+    };
+
+    const closeSecondSession = () => {
+        showSession(0);
+        second?.close();
+        second = null;
+        drafts[1] = null;
+        outputs[1] = [];
+        sessionBar?.classList.add('d-none');
+        sessionsBtn?.setAttribute('aria-pressed', 'false');
+    };
+
+    const replaceDatabase = (next) => {
+        closeSecondSession();
         db.close();
-        db = await createDatabase(sqljsBase, currentSeedSql);
+        db = next;
         syncSchemaUi();
         if (output) {
             output.textContent = '';
         }
     };
+
+    const resetDatabase = async(newSeedSql = currentSeedSql) => {
+        currentSeedSql = newSeedSql;
+        replaceDatabase(await createDatabase(sqljsBase, currentSeedSql));
+    };
+
+    const toggleSecondSession = () => {
+        if (second) {
+            closeSecondSession();
+            syncSchemaUi();
+            return;
+        }
+        try {
+            second = db.openSession();
+        } catch (err) {
+            showError(err);
+            return;
+        }
+        sessionBar.classList.remove('d-none');
+        sessionsBtn.setAttribute('aria-pressed', 'true');
+        syncTransactionUi();
+    };
+
+    const exportDatabase = (format) => {
+        try {
+            if (connection().inTransaction()) {
+                showMessage(strings.transactionopen, 'warning');
+            } else if (format === 'sql') {
+                downloadFile('dblab-backup.sql', dumpSql(connection()), 'application/sql;charset=utf-8');
+            } else {
+                downloadFile('dblab-backup.sqlite', connection().exportBytes(), 'application/vnd.sqlite3');
+            }
+        } catch (err) {
+            showError(err);
+        }
+    };
+
+    const importDatabase = async(file) => {
+        if (file.size > MAX_IMPORT_BYTES) {
+            showMessage(strings.importtoolarge, 'danger');
+            return;
+        }
+        try {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const seed = isSqliteFile(bytes) ? bytes : new TextDecoder().decode(bytes);
+            replaceDatabase(await createDatabase(sqljsBase, seed));
+            showMessage(strings.importdone);
+        } catch (err) {
+            // The current database stays when the file cannot be read.
+            showMessage(`${strings.importfailed} ${err?.message || err}`, 'danger');
+        }
+    };
+
+    planBtn?.addEventListener('click', showPlan);
+    sessionsBtn?.addEventListener('click', toggleSecondSession);
+    sessionBar?.querySelectorAll('[data-session]').forEach((btn) => {
+        btn.addEventListener('click', () => showSession(Number(btn.dataset.session)));
+    });
+    backupBtn?.addEventListener('click', () => {
+        const hidden = backupBar.classList.toggle('d-none');
+        backupBtn.setAttribute('aria-pressed', String(!hidden));
+    });
+    el.querySelector('[data-action="export-sql"]')?.addEventListener('click', () => exportDatabase('sql'));
+    el.querySelector('[data-action="export-file"]')?.addEventListener('click', () => exportDatabase('sqlite'));
+    el.querySelector('[data-action="import"]')?.addEventListener('click', () => importInput.click());
+    importInput?.addEventListener('change', async() => {
+        const file = importInput.files[0];
+        importInput.value = '';
+        if (file) {
+            await importDatabase(file);
+        }
+    });
 
     runBtn?.addEventListener('click', runQuery);
     stepBtn?.addEventListener('click', () => {
@@ -327,9 +496,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
             return;
         }
         try {
-            renderStepperView(output, buildQuerySteps(db, textarea.value, maxRows), strings);
+            renderStepperView(output, buildQuerySteps(connection(), textarea.value, maxRows), strings);
         } catch (err) {
-            renderError(output, err);
+            showError(err);
         }
     });
     resetBtn?.addEventListener('click', () => resetDatabase());
@@ -361,7 +530,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         if (textarea) {
             textarea.value = preset.sql;
         }
-        runQuery();
+        if (!preset.manual) {
+            runQuery();
+        }
     });
     textarea?.addEventListener('keydown', (ev) => {
         if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {

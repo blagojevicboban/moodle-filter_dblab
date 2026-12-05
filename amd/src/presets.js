@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Fifteen curriculum-aligned SQLite lab presets for DBLab.
+ * Curriculum-aligned SQLite lab presets for DBLab.
  *
  * @module     filter_dblab/presets
  * @copyright  2026 Boban Blagojević
@@ -314,6 +314,169 @@ INSERT INTO smerovi (naziv)
 SELECT DISTINCT smer FROM odeljenja ORDER BY smer;
 
 SELECT * FROM smerovi;`,
+    },
+    {
+        id: 'prodavnica_indexes_plan',
+        dataset: 'prodavnica',
+        title: '26. Indeksi i plan upita (EXPLAIN QUERY PLAN)',
+        sql: `-- Klikni "Plan upita": isti upit pre i posle indeksa
+SELECT * FROM proizvodi WHERE kategorija = 'Periferije';
+
+CREATE INDEX idx_kategorija_cena ON proizvodi (kategorija, cena);
+
+SELECT * FROM proizvodi WHERE kategorija = 'Periferije';
+
+-- Slozeni indeks (kategorija, cena) ne pomaze uslovu samo po drugoj koloni
+SELECT * FROM proizvodi WHERE cena > 5000;`,
+    },
+    {
+        id: 'prodavnica_trigger_audit',
+        dataset: 'prodavnica',
+        title: '27. Okidac: dnevnik izmena cena (AFTER UPDATE)',
+        sql: `-- Svaka promena cene upisuje se u dnevnik
+CREATE TABLE dnevnik_cena (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    proizvod_id INTEGER NOT NULL,
+    stara_cena REAL NOT NULL,
+    nova_cena REAL NOT NULL,
+    vreme TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TRIGGER trg_cena AFTER UPDATE OF cena ON proizvodi
+WHEN OLD.cena <> NEW.cena
+BEGIN
+    INSERT INTO dnevnik_cena (proizvod_id, stara_cena, nova_cena)
+    VALUES (OLD.id, OLD.cena, NEW.cena);
+END;
+
+UPDATE proizvodi SET cena = cena * 1.1 WHERE kategorija = 'Periferije';
+SELECT * FROM dnevnik_cena;`,
+    },
+    {
+        id: 'prodavnica_trigger_integrity',
+        dataset: 'prodavnica',
+        title: '28. Okidaci: kontrola zalihe pri narudzbi (RAISE)',
+        sql: `-- Ne moze se naruciti vise nego sto ima: to CHECK ne moze da proveri
+CREATE TRIGGER trg_provera_zalihe BEFORE INSERT ON stavke
+WHEN NEW.kolicina > (SELECT zaliha FROM proizvodi WHERE id = NEW.proizvod_id)
+BEGIN
+    SELECT RAISE(ABORT, 'Nema dovoljno proizvoda na zalihi');
+END;
+
+-- Posle upisa stavke zaliha se smanjuje
+CREATE TRIGGER trg_skini_zalihu AFTER INSERT ON stavke
+BEGIN
+    UPDATE proizvodi SET zaliha = zaliha - NEW.kolicina WHERE id = NEW.proizvod_id;
+END;
+
+INSERT INTO stavke (porudzbina_id, proizvod_id, kolicina, cena_po_komadu) VALUES (4, 1, 2, 78000);
+SELECT id, naziv, zaliha FROM proizvodi WHERE id = 1;
+
+-- Ukloni komentar i pokreni: okidac prekida naredbu
+-- INSERT INTO stavke (porudzbina_id, proizvod_id, kolicina, cena_po_komadu) VALUES (4, 1, 100, 78000);`,
+    },
+    {
+        id: 'skola_view_instead_of',
+        dataset: 'skola',
+        title: '29. Azuriranje kroz pogled (INSTEAD OF okidac)',
+        sql: `-- Pogled u SQLite-u se ne moze menjati bez INSTEAD OF okidaca
+CREATE VIEW v_ucenici AS
+SELECT id, ime, prezime, prosek FROM ucenici;
+
+CREATE TRIGGER trg_v_ucenici INSTEAD OF UPDATE OF prosek ON v_ucenici
+BEGIN
+    UPDATE ucenici SET prosek = NEW.prosek WHERE id = OLD.id;
+END;
+
+UPDATE v_ucenici SET prosek = 5.00 WHERE id = 1;
+SELECT * FROM v_ucenici WHERE id = 1;`,
+    },
+    {
+        id: 'skola_transactions_bank',
+        dataset: 'skola',
+        title: '30. Transakcije: prenos novca, SAVEPOINT i dve sesije',
+        sql: `CREATE TABLE racuni (
+    id INTEGER PRIMARY KEY,
+    vlasnik TEXT NOT NULL,
+    stanje INTEGER NOT NULL CHECK (stanje >= 0)
+);
+INSERT INTO racuni VALUES (1, 'Ana', 1000), (2, 'Marko', 500);
+
+-- Prenos 300 dinara: obe izmene ili nijedna
+BEGIN;
+UPDATE racuni SET stanje = stanje - 300 WHERE id = 1;
+UPDATE racuni SET stanje = stanje + 300 WHERE id = 2;
+COMMIT;
+
+-- Greska usred prenosa: vracanje na tacku cuvanja, pa ponistavanje
+BEGIN;
+UPDATE racuni SET stanje = stanje - 100 WHERE id = 1;
+SAVEPOINT pre_uplate;
+UPDATE racuni SET stanje = stanje + 999 WHERE id = 2;
+ROLLBACK TO pre_uplate;
+ROLLBACK;
+
+SELECT * FROM racuni;
+
+-- Probaj: ukljuci "Druga sesija". U sesiji A pokreni BEGIN; i UPDATE bez COMMIT,
+-- pa u sesiji B procitaj tabelu (vidi staro stanje) i pokusaj da je izmenis (zakljucana).`,
+    },
+    {
+        id: 'biblioteka_backup_restore',
+        dataset: 'biblioteka',
+        title: '31. Rezervna kopija i oporavak baze',
+        // The student takes the copy first, so choosing the preset does not run it.
+        manual: true,
+        sql: `-- 1. Otvori "Rezervna kopija" i izvezi bazu (SQL ili .sqlite)
+-- 2. Pokreni ove naredbe: sadrzaj tabele je izgubljen
+DELETE FROM pozajmice;
+SELECT COUNT(*) AS preostalo_pozajmica FROM pozajmice;
+-- 3. Uvezi kopiju i proveri da su pozajmice vracene`,
+    },
+    {
+        id: 'prodavnica_except_minus',
+        dataset: 'prodavnica',
+        title: '32. EXCEPT (u Oracle-u: MINUS)',
+        sql: `-- Kupci bez porudzbina: svi kupci minus oni koji su porucivali
+-- SQLite, SQL Server i PostgreSQL pisu EXCEPT; Oracle pise MINUS
+SELECT id FROM kupci
+EXCEPT
+SELECT kupac_id FROM porudzbine;`,
+    },
+    {
+        id: 'bolnica_intersect',
+        dataset: 'bolnica',
+        title: '33. INTERSECT (Pacijenti kod dva lekara)',
+        sql: `-- Pacijenti koji su bili i kod lekara 1 i kod lekara 3
+SELECT pacijent_id FROM pregledi WHERE lekar_id = 1
+INTERSECT
+SELECT pacijent_id FROM pregledi WHERE lekar_id = 3;`,
+    },
+    {
+        id: 'biblioteka_right_full_join',
+        dataset: 'biblioteka',
+        title: '34. RIGHT i FULL OUTER JOIN',
+        sql: `-- RIGHT JOIN zadrzava sve redove desne tabele: i clanove bez pozajmica
+SELECT p.id AS pozajmica, c.ime AS clan
+FROM pozajmice p
+RIGHT JOIN clanovi c ON c.id = p.clan_id;
+
+-- FULL OUTER JOIN zadrzava redove obe strane
+SELECT k.naslov, p.id AS pozajmica
+FROM knjige k
+FULL OUTER JOIN pozajmice p ON p.knjiga_id = k.id;`,
+    },
+    {
+        id: 'prodavnica_insert_select',
+        dataset: 'prodavnica',
+        title: '35. INSERT ... SELECT (Arhiva skupih proizvoda)',
+        sql: `-- Prepisi rezultat upita u drugu tabelu
+CREATE TABLE skupi_proizvodi (naziv TEXT NOT NULL, cena REAL NOT NULL);
+
+INSERT INTO skupi_proizvodi (naziv, cena)
+SELECT naziv, cena FROM proizvodi WHERE cena > 10000;
+
+SELECT * FROM skupi_proizvodi ORDER BY cena DESC;`,
     },
 ];
 

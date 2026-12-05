@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {downloadFile} from './download';
+
 const PAGE_SIZE = 25;
 
 /**
@@ -50,15 +52,7 @@ const downloadCsv = (set) => {
     for (const row of set.values) {
         lines.push(row.map(csvEscape).join(','));
     }
-    const blob = new Blob([lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'dblab-result.csv';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    downloadFile('dblab-result.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
 };
 
 /**

@@ -66,7 +66,8 @@ export const quoteSqliteId = (name) => quoteId(name).replace(/`/g, '"');
  * Introspect a live sql.js database wrapper via sqlite_master and PRAGMA statements.
  *
  * @param {Object} db Wrapper returned by sqlite_runner.createDatabase
- * @returns {{tables: Array<Object>, views: Array<string>, ddlSql: string}}
+ * @returns {{tables: Array<Object>, views: Array<string>, indexes: Array<string>, triggers: Array<string>,
+ *     ddlSql: string}}
  */
 export const introspectDatabase = (db) => {
     const masterRes = db.exec(
@@ -76,6 +77,8 @@ export const introspectDatabase = (db) => {
     const rows = masterRes[0]?.values || [];
     const tables = [];
     const views = [];
+    const indexes = [];
+    const triggers = [];
     const ddlParts = [];
 
     for (const [type, name, sql] of rows) {
@@ -85,6 +88,11 @@ export const introspectDatabase = (db) => {
         if (type === 'view') {
             views.push(String(name));
             continue;
+        }
+        if (type === 'trigger') {
+            triggers.push(String(name));
+        } else if (type === 'index') {
+            indexes.push(String(name));
         }
         if (type !== 'table') {
             continue;
@@ -122,6 +130,8 @@ export const introspectDatabase = (db) => {
     return {
         tables,
         views,
+        indexes,
+        triggers,
         ddlSql: ddlParts.join('\n\n'),
     };
 };

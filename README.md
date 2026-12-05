@@ -22,6 +22,18 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 
 ![DBLab Live ER Diagram](docs/screenshots/03-er-diagram.png)
 
+## Indexes, transactions and backups
+
+- **Query plan** shows `EXPLAIN QUERY PLAN` of every query in the editor as a tree, marking full scans, index searches
+  and temporary B-trees. The script runs inside a savepoint which is rolled back, so one script can compare a query
+  before and after `CREATE INDEX`.
+- **Second session** opens another connection to the same database. Uncommitted changes are not visible to it, and it
+  gets `database is locked` when it tries to write while the first one holds a lock.
+- **Backup** exports the database as an SQL dump or a `.sqlite` file and restores either (up to 10 MB). Files stay in
+  the browser.
+
+The embed configuration can switch these off with `ui.allowPlan`, `ui.allowSessions` and `ui.allowBackup`.
+
 ## Requirements
 
 - Moodle 4.5 to 5.3, PHP 8.2+
