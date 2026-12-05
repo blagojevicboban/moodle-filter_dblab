@@ -27,14 +27,21 @@ import {createDatabase} from '../engine/sqlite_runner';
 import {introspectDatabase} from '../engine/sqlddl_sqlite';
 import {buildQuerySteps} from '../engine/query_stepper';
 import {explainScript} from '../engine/query_plan';
+import {evaluate, fromSql} from '../engine/relalg';
+import {parseProblem} from '../engine/normalize';
 import {dumpSql, isSqliteFile, MAX_IMPORT_BYTES} from '../engine/backup';
 import {getDataset, listDatasets} from '../datasets';
 import {PRESETS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {renderPlans} from './plan_view';
+import {renderAlgebra} from './algebra_view';
+import {renderAnalysis} from './normalize_view';
 import {downloadFile} from './download';
 import {attachAutocomplete} from './autocomplete';
 import {fullscreenButton} from '../fullscreen';
+
+const LANGUAGES = ['sql', 'ra', 'fd'];
+const DEFAULT_SQL = 'SELECT * FROM ucenici LIMIT 10;';
 
 let seq = 0;
 let cachedStrings = null;
@@ -47,12 +54,17 @@ let cachedStrings = null;
 const loadStrings = async() => {
     if (!cachedStrings) {
         const keys = [
-            'dataset_biblioteka', 'dataset_bolnica', 'dataset_filmovi', 'dataset_kompanija',
-            'dataset_prodavnica', 'dataset_skola', 'diffstatus', 'erdiagram', 'executedin', 'exitfullscreen', 'exportcsv',
+            'dataset_biblioteka', 'dataset_bolnica', 'dataset_filmovi', 'dataset_kompanija', 'dataset_prodavnica',
+            'dataset_skola', 'diffstatus', 'erdiagram', 'executedin', 'exitfullscreen', 'exportcsv', 'fdall3nf',
+            'fdassumed', 'fdbcnf', 'fdclosure', 'fdcover', 'fdcovers', 'fddecomposition', 'fderr_decomposition',
+            'fderr_dependency', 'fderr_relation', 'fderr_toolarge', 'fderr_unknownattr', 'fdform', 'fdkeys',
+            'fdlossless', 'fdlost', 'fdno', 'fdnone', 'fdpartial', 'fdpreserved', 'fdtransitive', 'fdyes', 'fdyours',
             'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp', 'presetselect', 'queryok',
-            'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor', 'stepempty', 'stepsql', 'toolbar',
-            'transactionopen', 'triggers', 'truncated', 'views',
+            'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
+            'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
+            'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor',
+            'stepempty', 'stepsql', 'toolbar', 'transactionopen', 'triggers', 'truncated', 'views',
         ];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
         cachedStrings = {};
@@ -76,6 +88,7 @@ const insertAtCursor = (textarea, snippet) => {
     const next = start + snippet.length;
     textarea.setSelectionRange(next, next);
     textarea.focus();
+    textarea.dispatchEvent(new Event('change'));
 };
 
 /**
@@ -227,20 +240,30 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const allowPlan = cfg.ui?.allowPlan !== false;
     const allowSessions = !isReadonly && cfg.ui?.allowSessions !== false;
     const allowBackup = !isReadonly && cfg.ui?.allowBackup !== false;
+    const startLanguage = LANGUAGES.includes(cfg.language) ? cfg.language : 'sql';
+    const canSwitch = !isReadonly && cfg.ui?.allowLanguages !== false;
+    const offered = {sql: true, ra: cfg.ui?.allowAlgebra !== false, fd: cfg.ui?.allowNormalization !== false};
+    const languages = LANGUAGES.filter((l) => l === startLanguage || (canSwitch && offered[l]));
+    // Writing SQL as algebra needs the SQL editor, so an exercise limited to the algebra does not offer it.
+    const allowFromSql = languages.includes('sql') && languages.includes('ra');
 
     const datasetOptions = listDatasets().map((d) => ({
         id: d.id,
         label: strings[d.nameKey] || d.id,
         selected: d.id === activeDataset.id,
     }));
-    const presetOptions = PRESETS.map((p) => ({
+    const presetOptions = PRESETS.filter((p) => languages.includes(p.language || 'sql')).map((p) => ({
         id: p.id,
         label: p.title,
     }));
 
     const {html, js} = await Templates.renderForPromise('filter_dblab/workspace', {
         id,
-        starterSql: cfg.starterSql || 'SELECT * FROM ucenici LIMIT 10;',
+        starterSql: cfg.starterSql || (startLanguage === 'sql' ? DEFAULT_SQL : ''),
+        showLanguages: languages.length > 1,
+        languages: languages.map((l) => ({id: l, [l]: true, selected: l === startLanguage})),
+        allowAlgebra: languages.includes('ra'),
+        allowFromSql,
         isReadonly,
         isErOnly,
         showSchemaTree,
@@ -273,6 +296,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const datasetSel = el.querySelector('[data-region="dataset-select"]');
     const presetSel = el.querySelector('[data-region="preset-select"]');
     const versionBadge = el.querySelector('[data-region="sqlite-version"]');
+    const languageSel = el.querySelector('[data-region="language-select"]');
     const root = el.querySelector('.dblab-workspace');
     el.querySelector('[role="toolbar"]')?.append(fullscreenButton({root, label: strings.fullscreen,
         exitLabel: strings.exitfullscreen, className: 'btn btn-outline-secondary'}));
@@ -286,6 +310,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     let active = 0;
     const drafts = [null, null];
     const outputs = [[], []];
+    // The editor holds SQL, relational algebra or a normalisation problem, each with its own text.
+    let language = startLanguage;
+    const texts = {};
 
     if (versionBadge) {
         versionBadge.textContent = `SQLite ${db.version()}`;
@@ -342,12 +369,26 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
 
     syncSchemaUi();
     if (textarea && acList) {
-        attachAutocomplete(textarea, acList, () => schema);
+        attachAutocomplete(textarea, acList, () => {
+            if (language === 'sql') {
+                return schema;
+            }
+            return {noKeywords: true, tables: language === 'ra' ? schema.tables : []};
+        });
     }
 
     const showError = (err) => {
         const message = err?.message || String(err);
         renderError(output, /database( table)? is locked/.test(message) ? `${message}. ${strings.lockedhint}` : message);
+    };
+
+    const showEngineError = (err, prefix) => {
+        const message = strings[`${prefix}_${err?.code}`];
+        if (message) {
+            renderError(output, `${message} ${err.detail}`.trim());
+        } else {
+            showError(err);
+        }
     };
 
     const showMessage = (text, kind = 'success') => {
@@ -360,6 +401,24 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
 
     const runQuery = () => {
         if (!textarea || !output) {
+            return;
+        }
+        if (language === 'ra') {
+            try {
+                const started = performance.now();
+                const evaluations = evaluate(connection(), textarea.value, maxRows);
+                renderAlgebra(output, evaluations, performance.now() - started, strings);
+            } catch (err) {
+                showEngineError(err, 'raerr');
+            }
+            return;
+        }
+        if (language === 'fd') {
+            try {
+                renderAnalysis(output, parseProblem(textarea.value), strings);
+            } catch (err) {
+                showEngineError(err, 'fderr');
+            }
             return;
         }
         const t0 = performance.now();
@@ -470,6 +529,64 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         }
     };
 
+    const setEditor = (value) => {
+        textarea.value = value;
+        // Whoever mirrors the editor, such as a quiz question, has to hear of this too.
+        textarea.dispatchEvent(new Event('change'));
+    };
+
+    const syncLanguageUi = () => {
+        el.querySelectorAll('[data-only]').forEach((node) => {
+            node.classList.toggle('d-none', node.dataset.only !== language);
+        });
+    };
+
+    const exampleFor = (next) => {
+        const dataset = datasetSel?.value || activeDataset.id;
+        const preset = PRESETS.find((p) => (p.language || 'sql') === next && (next === 'fd' || p.dataset === dataset));
+        return preset?.sql || '';
+    };
+
+    const switchLanguage = (next) => {
+        if (next === language || !textarea || !output) {
+            return;
+        }
+        if (language === 'sql') {
+            closeSecondSession();
+            backupBar?.classList.add('d-none');
+            backupBtn?.setAttribute('aria-pressed', 'false');
+        }
+        texts[language] = textarea.value;
+        language = next;
+        if (languageSel) {
+            languageSel.value = next;
+        }
+        setEditor(texts[next] ?? exampleFor(next));
+        output.textContent = '';
+        syncLanguageUi();
+        syncSchemaUi();
+    };
+
+    syncLanguageUi();
+    languageSel?.addEventListener('change', () => switchLanguage(languageSel.value));
+    el.querySelectorAll('[data-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const snippet = btn.dataset.insert;
+            insertAtCursor(textarea, snippet);
+            if (snippet.endsWith(']')) {
+                textarea.setSelectionRange(textarea.selectionStart - 1, textarea.selectionStart - 1);
+            }
+        });
+    });
+    el.querySelector('[data-action="from-sql"]')?.addEventListener('click', () => {
+        try {
+            setEditor(fromSql(texts.sql ?? cfg.starterSql ?? DEFAULT_SQL));
+            runQuery();
+        } catch (err) {
+            showEngineError(err, 'raerr');
+        }
+    });
+
     planBtn?.addEventListener('click', showPlan);
     sessionsBtn?.addEventListener('click', toggleSecondSession);
     sessionBar?.querySelectorAll('[data-session]').forEach((btn) => {
@@ -528,7 +645,8 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         }
         await resetDatabase(ds.sql);
         if (textarea) {
-            textarea.value = preset.sql;
+            switchLanguage(preset.language || 'sql');
+            setEditor(preset.sql);
         }
         if (!preset.manual) {
             runQuery();

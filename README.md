@@ -34,6 +34,32 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 
 The embed configuration can switch these off with `ui.allowPlan`, `ui.allowSessions` and `ui.allowBackup`.
 
+## Relational algebra and normalization
+
+The editor has a language switch beside the presets.
+
+- **Relational algebra** evaluates expressions over the current database: `σ[condition](R)`, `π[a, b](R)`, `ρ[S](R)` or
+  `ρ[a -> b](R)`, `⋈`, `⋈[condition]`, `×`, `∪`, `∩`, `−` and `÷`. Words (`select`, `project`, `rename`, `join`, `times`,
+  `union`, `intersect`, `minus`, `divide`) work instead of the signs, which also have buttons. Results are sets. Each
+  expression shows its rows, its tree with the row count of every node and the SQL it becomes. A simple query (columns,
+  joins, `WHERE`, set operators) can be written back as algebra.
+- **Normalization** reads a relation and its functional dependencies, one per line:
+
+  ```
+  R(A, B, C, D)
+  A -> B
+  B -> C
+  closure: A
+  decomposition: R1(A, B); R2(B, C); R3(A, D)
+  ```
+
+  It shows the closures asked for, the candidate keys, a minimal cover, the highest normal form with the dependencies
+  which break the next one, and a 3NF decomposition. An own decomposition is checked for lossless join, dependency
+  preservation and the normal form of every part. Relations have at most 15 attributes.
+
+The embed configuration takes `language` (`sql`, `ra` or `fd`), `ui.allowAlgebra`, `ui.allowNormalization` and
+`ui.allowLanguages` (`false` keeps the editor in its language).
+
 ## Requirements
 
 - Moodle 4.5 to 5.3, PHP 8.2+

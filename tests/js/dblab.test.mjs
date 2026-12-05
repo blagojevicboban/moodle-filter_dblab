@@ -73,9 +73,10 @@ test('all 6 built-in datasets load with foreign keys enabled and pass introspect
     }
 });
 
-test('all 35 presets execute cleanly against their dataset and return non-empty results', () => {
-    assert.equal(PRESETS.length, 35);
-    for (const preset of PRESETS) {
+test('all 39 presets are known and the SQL ones return non-empty results', () => {
+    assert.equal(PRESETS.length, 39);
+    // The algebra and normalisation presets are run in d4.test.mjs.
+    for (const preset of PRESETS.filter((p) => !p.language)) {
         const ds = DATASETS[preset.dataset];
         assert.ok(ds, `Missing dataset ${preset.dataset} for ${preset.id}`);
         const db = wrapDb(ds.sql);

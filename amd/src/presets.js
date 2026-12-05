@@ -478,6 +478,61 @@ SELECT naziv, cena FROM proizvodi WHERE cena > 10000;
 
 SELECT * FROM skupi_proizvodi ORDER BY cena DESC;`,
     },
+    {
+        id: 'ra_basics',
+        dataset: 'skola',
+        language: 'ra',
+        title: '36. Relaciona algebra: selekcija, projekcija i razlika',
+        sql: `-- Selekcija σ bira redove, projekcija π bira kolone
+π[ime, prezime](σ[prosek > 4.5 ∧ godiste = 2009](ucenici));
+
+-- Razlika: ucenici bez ijedne petice
+π[id](ucenici) − π[ucenik_id](σ[ocena = 5](ocene))`,
+    },
+    {
+        id: 'ra_join',
+        dataset: 'skola',
+        language: 'ra',
+        title: '37. Relaciona algebra: spojevi, preimenovanje i deljenje',
+        sql: `-- Spoj po uslovu
+π[ime, prezime, naziv](ucenici ⋈[odeljenje_id = odeljenja.id] odeljenja);
+
+-- Prirodni spoj ide po istim imenima kolona, pa ρ preimenuje id u ucenik_id
+π[prezime, ocena](ocene ⋈ ρ[id -> ucenik_id](π[id, prezime](ucenici)));
+
+-- Deljenje: ucenici koji imaju ocenu iz oba navedena predmeta
+π[ucenik_id, predmet_id](ocene)
+    ÷ ρ[id -> predmet_id](π[id](σ[naziv IN ('Baze podataka', 'Web programiranje')](predmeti)))`,
+    },
+    {
+        id: 'fd_closure',
+        dataset: 'skola',
+        language: 'fd',
+        title: '38. Funkcionalne zavisnosti: zatvorenje i kljucevi',
+        sql: `-- Prvi red je relacija, a ostali su funkcionalne zavisnosti
+Upis(ucenik, predmet, nastavnik, kabinet, ocena)
+ucenik, predmet -> ocena
+predmet -> nastavnik
+nastavnik -> kabinet
+
+-- Zatvorenje skupa atributa
+closure: predmet
+closure: ucenik, predmet`,
+    },
+    {
+        id: 'normalize_to_3nf',
+        dataset: 'skola',
+        language: 'fd',
+        title: '39. Normalizacija do 3NF sa proverom dekompozicije',
+        sql: `-- Nastavak preseta 25: ucenik i podaci o odeljenju u jednoj tabeli
+Upisi(ucenik_id, ime, odeljenje_id, naziv, smer, razred)
+ucenik_id -> ime, odeljenje_id
+odeljenje_id -> naziv, smer, razred
+naziv -> odeljenje_id
+
+-- Napisi svoju dekompoziciju i proveri je
+decomposition: R1(ucenik_id, ime, odeljenje_id); R2(odeljenje_id, naziv, smer, razred)`,
+    },
 ];
 
 /**
