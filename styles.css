@@ -682,3 +682,14 @@ html.dblab-noscroll body {
 .dblab-plan-list li {
     margin-bottom: .15rem;
 }
+
+/* Colour themes (filter_dblab/theme): dark and high contrast turn the colours of the workspace round. */
+.dblab-workspace[data-labtheme="vs-dark"] {
+    background-color: #fff;
+    filter: invert(0.92) hue-rotate(180deg);
+}
+
+.dblab-workspace[data-labtheme="hc-black"] {
+    background-color: #fff;
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+}

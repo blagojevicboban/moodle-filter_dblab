@@ -39,6 +39,7 @@ import {renderAnalysis} from './normalize_view';
 import {downloadFile} from './download';
 import {attachAutocomplete} from './autocomplete';
 import {fullscreenButton} from '../fullscreen';
+import {themeButton} from '../theme';
 
 const LANGUAGES = ['sql', 'ra', 'fd'];
 const DEFAULT_SQL = 'SELECT * FROM ucenici LIMIT 10;';
@@ -60,6 +61,7 @@ const loadStrings = async() => {
             'fderr_dependency', 'fderr_relation', 'fderr_toolarge', 'fderr_unknownattr', 'fdform', 'fdkeys',
             'fdlossless', 'fdlost', 'fdno', 'fdnone', 'fdpartial', 'fdpreserved', 'fdtransitive', 'fdyes', 'fdyours',
             'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
+            'theme_contrast', 'theme_dark', 'theme_light', 'toggletheme',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp', 'presetselect', 'queryok',
             'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
             'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
@@ -298,7 +300,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const versionBadge = el.querySelector('[data-region="sqlite-version"]');
     const languageSel = el.querySelector('[data-region="language-select"]');
     const root = el.querySelector('.dblab-workspace');
-    el.querySelector('[role="toolbar"]')?.append(fullscreenButton({root, label: strings.fullscreen,
+    el.querySelector('[role="toolbar"]')?.append(themeButton({root, label: strings.toggletheme,
+        names: {'vs': strings.theme_light, 'vs-dark': strings.theme_dark, 'hc-black': strings.theme_contrast},
+        className: 'btn btn-outline-secondary'}), fullscreenButton({root, label: strings.fullscreen,
         exitLabel: strings.exitfullscreen, className: 'btn btn-outline-secondary'}));
 
     let currentSeedSql = cfg.customSchemaSql || activeDataset.sql;
