@@ -535,6 +535,73 @@ decomposition: R1(ucenik_id, ime, odeljenje_id); R2(odeljenje_id, naziv, smer, r
     },
 ];
 
+const at = (name, extra = {}) => ({name, ...extra});
+
+/**
+ * A preset of the conceptual ER editor: the task and a model which solves it (to study, or to copy as the reference of
+ * a question of the type er_model).
+ *
+ * @param {string} id
+ * @param {string} dataset The business the task is about
+ * @param {string} title
+ * @param {string} task
+ * @param {Object} model
+ * @returns {Object}
+ */
+const erPreset = (id, dataset, title, task, model) => ({id, dataset, language: 'er', title, task,
+    model: {schema: 'er-v1', relationships: [], generalizations: [], ...model}});
+
+PRESETS.push(
+    erPreset('er_entity_attributes', 'skola', '40. ER: entitet, atribut, kljuc i instanca',
+        'Skola cuva podatke o ucenicima: JMBG (jedinstven), ime, prezime, adresu (ulica i grad), broj telefona (ucenik moze '
+        + 'imati vise brojeva) i starost, koja se racuna iz datuma rodjenja. Nacrtaj entitet Ucenik sa atributima: kljucni, '
+        + 'slozeni, viseznacni i izvedeni.',
+        {entities: [{id: 'u', name: 'Ucenik', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime'),
+            at('datum_rodjenja', {type: 'DATE'}), at('adresa', {components: [{name: 'ulica'}, {name: 'grad'}]}),
+            at('telefon', {multi: true}), at('starost', {derived: true})]}]}),
+    erPreset('er_one_to_many', 'skola', '41. ER: veza 1:N (ucenik i odeljenje)',
+        'Svaki ucenik pripada tacno jednom odeljenju, a u odeljenju je vise ucenika. Nacrtaj entitete Odeljenje i Ucenik i vezu '
+        + '"pripada"; oznaci kardinalnost i obavezno ucesce ucenika.',
+        {entities: [
+            {id: 'o', name: 'Odeljenje', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naziv')]},
+            {id: 'u', name: 'Ucenik', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime')]}],
+        relationships: [{id: 'r1', name: 'pripada', ends: [{entity: 'u', card: 'N', total: true}, {entity: 'o', card: '1'}],
+            attributes: []}]}),
+    erPreset('er_one_to_one', 'skola', '42. ER: veza 1:1 (odeljenje i razredni starestina)',
+        'Svako odeljenje ima tacno jednog razrednog starestinu, a nastavnik moze biti razredni starestina najvise jednom '
+        + 'odeljenju. Nacrtaj vezu 1:1; nije svaki nastavnik razredni starestina.',
+        {entities: [
+            {id: 'o', name: 'Odeljenje', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naziv')]},
+            {id: 'n', name: 'Nastavnik', attributes: [at('id', {key: true, type: 'INTEGER'}), at('ime'), at('prezime')]}],
+        relationships: [{id: 'r1', name: 'vodi', ends: [{entity: 'o', card: '1', total: true}, {entity: 'n', card: '1'}],
+            attributes: []}]}),
+    erPreset('er_many_to_many', 'biblioteka', '43. ER: veza M:N (clan i knjiga)',
+        'Clan biblioteke moze pozajmiti vise knjiga, a knjiga moze biti pozajmljena vise puta. Za svaku pozajmicu cuva se datum '
+        + 'pozajmice. Nacrtaj entitete Clan i Knjiga i vezu "pozajmljuje" sa atributom veze.',
+        {entities: [
+            {id: 'c', name: 'Clan', attributes: [at('broj_clanske', {key: true, type: 'INTEGER'}), at('ime'), at('prezime')]},
+            {id: 'k', name: 'Knjiga', attributes: [at('isbn', {key: true}), at('naslov')]}],
+        relationships: [{id: 'r1', name: 'pozajmljuje', ends: [{entity: 'c', card: 'N'}, {entity: 'k', card: 'N'}],
+            attributes: [at('datum_pozajmice', {type: 'DATE'})]}]}),
+    erPreset('er_weak_entity', 'bolnica', '44. ER: slab entitet (soba i krevet)',
+        'Bolnica ima sobe sa jedinstvenim brojem. Kreveti se numerisu unutar sobe (krevet 1, 2, ... u svakoj sobi), pa se krevet '
+        + 'ne moze identifikovati bez sobe. Nacrtaj slab entitet Krevet i identifikujucu vezu.',
+        {entities: [
+            {id: 's', name: 'Soba', attributes: [at('broj', {key: true, type: 'INTEGER'}), at('sprat', {type: 'INTEGER'})]},
+            {id: 'k', name: 'Krevet', weak: true, identifiedBy: 'r1',
+                attributes: [at('redni_broj', {key: true, type: 'INTEGER'})]}],
+        relationships: [{id: 'r1', name: 'ima', identifying: true,
+            ends: [{entity: 's', card: '1'}, {entity: 'k', card: 'N', total: true}], attributes: []}]}),
+    erPreset('er_generalization', 'skola', '45. ER: generalizacija (osoba, nastavnik i ucenik)',
+        'U skoli postoje osobe sa JMBG-om, imenom i prezimenom. Osoba je nastavnik (ima zvanje) ili ucenik (ima indeks), '
+        + 'nikad oba, i svaka osoba je jedno od ta dva. Nacrtaj generalizaciju: disjunktnu i potpunu.',
+        {entities: [
+            {id: 'o', name: 'Osoba', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime')]},
+            {id: 'n', name: 'Nastavnik', attributes: [at('zvanje')]},
+            {id: 'u', name: 'Ucenik', attributes: [at('indeks')]}],
+        generalizations: [{id: 'g1', parent: 'o', children: ['n', 'u'], disjoint: true, total: true}]}),
+);
+
 /**
  * Find a preset by its identifier.
  *

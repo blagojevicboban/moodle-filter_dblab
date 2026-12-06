@@ -88,8 +88,10 @@ const checkEntities = (model) => {
 
 const checkKeys = (model, byId) => {
     const problems = [];
+    // A specialization takes the key of its parent.
+    const children = new Set((model.generalizations || []).flatMap((g) => g.children || []));
     for (const entity of model.entities) {
-        if (!(entity.attributes || []).some(isKey)) {
+        if (!children.has(entity.id) && !(entity.attributes || []).some(isKey)) {
             problems.push(error('nokey', entity.name));
         }
         const owner = (model.relationships || []).find((relationship) => relationship.id === entity.identifiedBy);

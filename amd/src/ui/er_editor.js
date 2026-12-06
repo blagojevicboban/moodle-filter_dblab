@@ -27,6 +27,7 @@ import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_
 import {renderSvg} from '../engine/er_svg';
 import {downloadFile} from './download';
 import {h, buildForm} from './er_forms';
+import {PRESETS} from '../presets';
 
 const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',
     'ce_exportjson', 'ce_importjson', 'ce_elements', 'ce_name', 'ce_weak', 'ce_identifiedby', 'ce_attributes',
@@ -36,7 +37,7 @@ const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_
     'ce_newrelationship', 'ce_generalization', 'ce_mode', 'ce_mode_children', 'ce_mode_single', 'ce_mode_concrete',
     'ce_sql', 'ce_problems', 'ce_problem_schema', 'ce_problem_duplicateid', 'ce_problem_duplicatename',
     'ce_problem_nokey', 'ce_problem_noowner', 'ce_problem_relationship', 'ce_problem_generalization', 'ce_notes',
-    'ce_note_derived', 'ce_note_overlapping', 'ce_needentities'];
+    'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace'];
 
 const nextId = (prefix, model) => {
     const used = new Set([...model.entities, ...(model.relationships || []), ...(model.generalizations || [])].map((i) => i.id));
@@ -110,6 +111,7 @@ export const mountErEditor = async(el, cfg = {}, onChange = null) => {
     const list = h('div', {className: 'list-group list-group-flush mb-2'});
     const panel = h('div', {});
     const result = h('div', {className: 'mt-2', 'aria-live': 'polite'});
+    const task = h('p', {className: 'small mb-2'});
     const importInput = h('input', {type: 'file', accept: 'application/json,.json', className: 'd-none'});
 
     const redraw = () => {
@@ -283,9 +285,26 @@ export const mountErEditor = async(el, cfg = {}, onChange = null) => {
         canvas.addEventListener('pointerup', stop);
     });
 
+    // Examples of the plan: a task and a model which solves it.
+    const presetSelect = h('select', {className: 'form-select form-select-sm w-auto'});
+    presetSelect.setAttribute('aria-label', s.ce_presets);
+    presetSelect.append(h('option', {value: '', text: s.ce_presetchoose}));
+    PRESETS.filter((p) => p.language === 'er').forEach((p) => {
+        presetSelect.append(h('option', {value: p.id, text: p.title}));
+    });
+    presetSelect.addEventListener('change', () => {
+        const preset = PRESETS.find((p) => p.id === presetSelect.value);
+        // A confirmation is needed before the work in the editor is replaced.
+        // eslint-disable-next-line no-alert
+        if (preset && (!model.entities.length || window.confirm(s.ce_confirmreplace))) {
+            task.textContent = preset.task;
+            api.setModel(JSON.parse(JSON.stringify(preset.model)));
+        }
+        presetSelect.value = '';
+    });
     const side = readonly ? h('span')
         : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
-    el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, importInput,
+    el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, readonly ? h('span') : presetSelect, task, importInput,
         h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
             h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas), side), result));
     const api = {

@@ -73,8 +73,9 @@ test('all 6 built-in datasets load with foreign keys enabled and pass introspect
     }
 });
 
-test('all 39 presets are known and the SQL ones return non-empty results', () => {
-    assert.equal(PRESETS.length, 39);
+test('all 39 presets of the SQL workspace are known and the SQL ones return non-empty results', () => {
+    // The presets of the ER editor (language er) have their own test in d3.test.mjs.
+    assert.equal(PRESETS.filter((p) => p.language !== 'er').length, 39);
     // The algebra and normalisation presets are run in d4.test.mjs.
     for (const preset of PRESETS.filter((p) => !p.language)) {
         const ds = DATASETS[preset.dataset];
