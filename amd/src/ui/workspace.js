@@ -31,7 +31,7 @@ import {evaluate, fromSql} from '../engine/relalg';
 import {parseProblem} from '../engine/normalize';
 import {dumpSql, isSqliteFile, MAX_IMPORT_BYTES} from '../engine/backup';
 import {getDataset, listDatasets} from '../datasets';
-import {PRESETS, getPreset} from '../presets';
+import {PRESETS, PRESET_GROUPS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {renderPlans} from './plan_view';
 import {renderAlgebra} from './algebra_view';
@@ -62,7 +62,8 @@ const loadStrings = async() => {
             'fdlossless', 'fdlost', 'fdno', 'fdnone', 'fdpartial', 'fdpreserved', 'fdtransitive', 'fdyes', 'fdyours',
             'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
             'theme_contrast', 'theme_dark', 'theme_light', 'toggletheme',
-            'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp', 'presetselect', 'queryok',
+            'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp',
+            'presetgroup_bp2', 'presetgroup_bp3', 'presetselect', 'queryok',
             'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
             'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
             'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor',
@@ -259,6 +260,11 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         label: p.title,
     }));
 
+    const presetGroups = PRESET_GROUPS.map((group) => ({
+        label: strings[`presetgroup_${group}`],
+        presets: presetOptions.filter((option) => PRESETS.find((p) => p.id === option.id).group === group),
+    }));
+
     const {html, js} = await Templates.renderForPromise('filter_dblab/workspace', {
         id,
         starterSql: cfg.starterSql || (startLanguage === 'sql' ? DEFAULT_SQL : ''),
@@ -275,7 +281,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         allowSessions,
         allowBackup,
         datasets: datasetOptions,
-        presets: presetOptions,
+        presetGroups: presetGroups.filter((group) => group.presets.length),
     });
     Templates.replaceNodeContents(el, html, js);
 
