@@ -25,6 +25,7 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 ## Indexes, transactions and backups
 
 - **Query plan** shows `EXPLAIN QUERY PLAN` of every query in the editor as a tree, marking full scans, index searches
+- **ORM view** (button next to the query plan) shows the live schema as C# classes in EF Core style (keys, foreign keys, reference and collection navigations) and a small query builder that writes the LINQ expression and the SQL side by side. Without `Include` it also lists the extra query that runs once per row (the N+1 problem). Nothing is parsed or executed as LINQ.
   and temporary B-trees. The script runs inside a savepoint which is rolled back, so one script can compare a query
   before and after `CREATE INDEX`.
 - **Second session** opens another connection to the same database. Uncommitted changes are not visible to it, and it

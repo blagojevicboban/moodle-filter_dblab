@@ -34,6 +34,7 @@ import {getDataset, listDatasets} from '../datasets';
 import {PRESETS, PRESET_GROUPS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {renderPlans} from './plan_view';
+import {renderOrm} from './orm_view';
 import {renderAlgebra} from './algebra_view';
 import {renderAnalysis} from './normalize_view';
 import {downloadFile} from './download';
@@ -62,6 +63,8 @@ const loadStrings = async() => {
             'fdlossless', 'fdlost', 'fdno', 'fdnone', 'fdpartial', 'fdpreserved', 'fdtransitive', 'fdyes', 'fdyours',
             'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
             'theme_contrast', 'theme_dark', 'theme_light', 'toggletheme',
+            'ormclasses', 'ormcolumn', 'ormdesc', 'ormerr_condition', 'ormerr_include', 'ormerr_order', 'ormerr_table',
+            'ormerr_value', 'ormnplus', 'ormoperator', 'ormorder', 'ormquery', 'ormtable', 'ormvalue',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp',
             'presetgroup_bp2', 'presetgroup_bp3', 'presetselect', 'queryok',
             'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
@@ -295,6 +298,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const stepBtn = el.querySelector('[data-action="step"]');
     const resetBtn = el.querySelector('[data-action="reset"]');
     const planBtn = el.querySelector('[data-action="plan"]');
+    const ormBtn = el.querySelector('[data-action="orm"]');
     const sessionsBtn = el.querySelector('[data-action="toggle-sessions"]');
     const sessionBar = el.querySelector('[data-region="session-bar"]');
     const txBadge = el.querySelector('[data-region="tx-badge"]');
@@ -455,6 +459,12 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         syncTransactionUi();
     };
 
+    const showOrm = () => {
+        if (output) {
+            renderOrm(output, introspectDatabase(connection()), strings);
+        }
+    };
+
     const showSession = (index) => {
         if (index === active || !textarea || !output) {
             return;
@@ -598,6 +608,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     });
 
     planBtn?.addEventListener('click', showPlan);
+    ormBtn?.addEventListener('click', showOrm);
     sessionsBtn?.addEventListener('click', toggleSecondSession);
     sessionBar?.querySelectorAll('[data-session]').forEach((btn) => {
         btn.addEventListener('click', () => showSession(Number(btn.dataset.session)));
