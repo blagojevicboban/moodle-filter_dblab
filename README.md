@@ -20,7 +20,17 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 |---|---|
 | ![DBLab SQLite workspace](docs/screenshots/01-workspace.png) | ![DBLab Query Stepper](docs/screenshots/02-stepper.png) |
 
-![DBLab Live ER Diagram](docs/screenshots/03-er-diagram.png)
+| Live ER Diagram | Conceptual ER Editor (Chen) |
+|---|---|
+| ![DBLab Live ER Diagram](docs/screenshots/03-er-diagram.png) | ![DBLab Conceptual ER Editor](docs/screenshots/04-conceptual-er.png) |
+
+| Relational Algebra | Normalization |
+|---|---|
+| ![DBLab Relational Algebra](docs/screenshots/05-relational-algebra.png) | ![DBLab Normalization](docs/screenshots/06-normalization.png) |
+
+| ORM View (EF Core & LINQ) | Database Unit Tests |
+|---|---|
+| ![DBLab ORM View](docs/screenshots/07-orm-view.png) | ![DBLab Database Unit Tests](docs/screenshots/08-db-tests.png) |
 
 ## Indexes, transactions, ORM, unit tests and backups
 
