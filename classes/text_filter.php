@@ -45,7 +45,10 @@ class text_filter extends \core_filters\text_filter {
             return $text;
         }
         $sqljsbase = $CFG->wwwroot . '/filter/dblab/thirdparty/sqljs';
-        $PAGE->requires->js_call_amd('filter_dblab/viewer', 'init', [['sqljsBase' => $sqljsbase]]);
+        $PAGE->requires->js_call_amd('filter_dblab/viewer', 'init', [[
+            'sqljsBase' => $sqljsbase,
+            'contextid' => $this->context->id,
+        ]]);
         return $text;
     }
 }
