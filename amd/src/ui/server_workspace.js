@@ -68,7 +68,10 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
     run.type = 'button';
     run.className = 'btn btn-primary btn-sm';
     run.textContent = strings.mysqlrun;
-    bar.append(run);
+    // The answer of some questions is read, not run (GRANT and REVOKE): ui.allowRun false leaves only the editor.
+    if (cfg.ui?.allowRun !== false) {
+        bar.append(run);
+    }
     const output = document.createElement('div');
     output.setAttribute('aria-live', 'polite');
     root.append(badge, label, textarea, bar, output);
