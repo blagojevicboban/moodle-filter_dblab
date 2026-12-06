@@ -58,6 +58,7 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
     const textarea = document.createElement('textarea');
     textarea.id = id;
     textarea.className = 'form-control font-monospace mb-2';
+    textarea.dataset.region = 'sql-input';
     textarea.rows = 8;
     textarea.spellcheck = false;
     textarea.value = cfg.sql || '';
