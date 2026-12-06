@@ -92,15 +92,17 @@ const svgToPng = (svg, width, height) => new Promise((resolve, reject) => {
  * Mount the editor.
  *
  * @param {HTMLElement} el Container
- * @param {Object} [cfg] dblab-v1 configuration; cfg.model is an er-v1 model to start with
+ * @param {Object} [cfg] dblab-v1 configuration; cfg.model is an er-v1 model to start with, cfg.mode 'readonly' only shows it
+ * @param {Function} [onChange] Called with the model after every change
  * @returns {Promise<{getModel: Function, setModel: Function}>}
  */
-export const mountErEditor = async(el, cfg = {}) => {
+export const mountErEditor = async(el, cfg = {}, onChange = null) => {
     const vals = await getStrings(KEYS.map((key) => ({key, component: 'filter_dblab'})));
     const s = Object.fromEntries(KEYS.map((key, i) => [key, vals[i]]));
     let model = (cfg.model && cfg.model.schema === SCHEMA ? cfg.model : null) || emptyModel();
     let selected = null;
     let mode = 'children';
+    const readonly = cfg.mode === 'readonly';
 
     const canvas = h('div', {className: 'dblab-ce-canvas border rounded overflow-auto bg-white', tabIndex: 0});
     canvas.setAttribute('role', 'group');
@@ -142,6 +144,9 @@ export const mountErEditor = async(el, cfg = {}) => {
             selected = null;
         }
         redraw();
+        if (onChange) {
+            onChange(model);
+        }
         if (kind !== 'soft') {
             drawList();
         }
@@ -226,12 +231,12 @@ export const mountErEditor = async(el, cfg = {}) => {
         const {svg, width, height} = renderSvg(model, {standalone: true});
         downloadFile('er-model.png', await svgToPng(svg, width, height), 'image/png');
     };
-    const toolbar = h('div', {className: 'd-flex flex-wrap gap-1 mb-2', role: 'toolbar'},
-        button(s.ce_addentity, () => add('entity'), 'primary'), button(s.ce_addrelationship, () => add('relationship')),
-        button(s.ce_addgeneralization, () => add('generalization')), button(s.ce_translate, showTranslation, 'success'),
-        button(s.ce_exportsvg, exportSvg), button(s.ce_exportpng, exportPng),
-        button(s.ce_exportjson, () => downloadFile('er-model.json', JSON.stringify(model, null, 2), 'application/json')),
-        button(s.ce_importjson, () => importInput.click()));
+    const editing = readonly ? [] : [button(s.ce_addentity, () => add('entity'), 'primary'),
+        button(s.ce_addrelationship, () => add('relationship')), button(s.ce_addgeneralization, () => add('generalization'))];
+    const importing = readonly ? [] : [button(s.ce_importjson, () => importInput.click())];
+    const toolbar = h('div', {className: 'd-flex flex-wrap gap-1 mb-2', role: 'toolbar'}, ...editing,
+        button(s.ce_translate, showTranslation, 'success'), button(s.ce_exportsvg, exportSvg), button(s.ce_exportpng, exportPng),
+        button(s.ce_exportjson, () => downloadFile('er-model.json', JSON.stringify(model, null, 2), 'application/json')), ...importing);
     importInput.addEventListener('change', async() => {
         const imported = importInput.files[0] ? parseModel(await importInput.files[0].text()) : null;
         importInput.value = '';
@@ -245,7 +250,7 @@ export const mountErEditor = async(el, cfg = {}) => {
     // Moving an entity, a relationship or a generalization with the pointer.
     canvas.addEventListener('pointerdown', (event) => {
         const node = event.target.closest('[data-kind]');
-        if (!node) {
+        if (!node || readonly) {
             return;
         }
         const kind = node.dataset.kind;
@@ -267,6 +272,9 @@ export const mountErEditor = async(el, cfg = {}) => {
             redraw();
         };
         const stop = () => {
+            if (onChange) {
+                onChange(model);
+            }
             canvas.removeEventListener('pointermove', move);
             canvas.removeEventListener('pointerup', stop);
         };
@@ -274,7 +282,8 @@ export const mountErEditor = async(el, cfg = {}) => {
         canvas.addEventListener('pointerup', stop);
     });
 
-    const side = h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
+    const side = readonly ? h('span')
+        : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
     el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, importInput,
         h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
             h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas), side), result));
@@ -287,6 +296,9 @@ export const mountErEditor = async(el, cfg = {}) => {
             drawList();
             drawPanel();
             redraw();
+            if (onChange) {
+                onChange(model);
+            }
         },
     };
     api.setModel(model);
