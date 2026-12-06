@@ -144,7 +144,7 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
     return {
         root,
         editable: cfg.mode !== 'readonly',
-        original: last,
+        original: JSON.stringify({t: last}),
         getState: () => JSON.stringify({t: textarea.value}),
         onChange: (callback) => listeners.push(callback),
         setState: (json) => {

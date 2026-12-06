@@ -187,15 +187,18 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
             const id = nextId('e', model);
             model.entities.push({id, name: s.ce_newentity, attributes: [{name: 'id', key: true}]});
             select('entity', id);
+            onChange(model);
         } else if (kind === 'relationship') {
             const id = nextId('r', model);
             const ends = model.entities.slice(0, 2).map((entity, i) => ({entity: entity.id, card: i ? 'N' : '1'}));
             model.relationships.push({id, name: s.ce_newrelationship, ends, attributes: []});
             select('relationship', id);
+            onChange(model);
         } else if (model.entities.length > 1) {
             const id = nextId('g', model);
             model.generalizations.push({id, parent: model.entities[0].id, children: [model.entities[1].id], disjoint: true});
             select('generalization', id);
+            onChange(model);
         } else {
             showMessage(s.ce_needentities);
         }
