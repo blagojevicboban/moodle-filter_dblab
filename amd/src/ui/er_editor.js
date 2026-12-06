@@ -1,0 +1,326 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Editor of a conceptual ER model in Chen's notation (er-v1): elements to add, a drawing to move them on, a form for
+ * the selected element, the translation to tables and the export as SVG, PNG and JSON.
+ *
+ * @module     filter_dblab/ui/er_editor
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import {get_strings as getStrings} from 'core/str';
+import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model';
+import {renderSvg} from '../engine/er_svg';
+import {downloadFile} from './download';
+import {h, buildForm} from './er_forms';
+import {PRESETS} from '../presets';
+
+const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',
+    'ce_exportjson', 'ce_importjson', 'ce_elements', 'ce_name', 'ce_weak', 'ce_identifiedby', 'ce_attributes',
+    'ce_addattribute', 'ce_newattribute', 'ce_attrname', 'ce_type', 'ce_key', 'ce_multi', 'ce_derived', 'ce_composite',
+    'ce_remove', 'ce_ends', 'ce_addend', 'ce_entity', 'ce_card', 'ce_total', 'ce_role', 'ce_identifying', 'ce_parent',
+    'ce_children', 'ce_disjoint', 'ce_delete', 'ce_noselection', 'ce_canvas', 'ce_importfailed', 'ce_newentity',
+    'ce_newrelationship', 'ce_generalization', 'ce_mode', 'ce_mode_children', 'ce_mode_single', 'ce_mode_concrete',
+    'ce_sql', 'ce_problems', 'ce_problem_schema', 'ce_problem_duplicateid', 'ce_problem_duplicatename',
+    'ce_problem_nokey', 'ce_problem_noowner', 'ce_problem_relationship', 'ce_problem_generalization', 'ce_notes',
+    'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace'];
+
+const nextId = (prefix, model) => {
+    const used = new Set([...model.entities, ...(model.relationships || []), ...(model.generalizations || [])].map((i) => i.id));
+    let n = 1;
+    while (used.has(`${prefix}${n}`)) {
+        n++;
+    }
+    return `${prefix}${n}`;
+};
+
+/**
+ * A model from text: er-v1 JSON, with the lists that the editor expects.
+ *
+ * @param {string} text
+ * @returns {?Object} null when the text is not a model
+ */
+export const parseModel = (text) => {
+    try {
+        const model = JSON.parse(text);
+        if (!model || model.schema !== SCHEMA || !Array.isArray(model.entities)) {
+            return null;
+        }
+        model.relationships = model.relationships || [];
+        model.generalizations = model.generalizations || [];
+        return model;
+    } catch (e) {
+        return null;
+    }
+};
+
+const emptyModel = () => ({schema: SCHEMA, entities: [], relationships: [], generalizations: []});
+
+// The PNG of an SVG text, through a canvas.
+const svgToPng = (svg, width, height) => new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+    image.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('png')), 'image/png');
+    };
+    image.onerror = () => reject(new Error('png'));
+    image.src = url;
+});
+
+/**
+ * Mount the editor.
+ *
+ * @param {HTMLElement} el Container
+ * @param {Object} [cfg] dblab-v1 configuration; cfg.model is an er-v1 model to start with, cfg.mode 'readonly' only shows it
+ * @param {Function} [onChange] Called with the model after every change
+ * @returns {Promise<{getModel: Function, setModel: Function}>}
+ */
+export const mountErEditor = async(el, cfg = {}, onChange = null) => {
+    const vals = await getStrings(KEYS.map((key) => ({key, component: 'filter_dblab'})));
+    const s = Object.fromEntries(KEYS.map((key, i) => [key, vals[i]]));
+    let model = (cfg.model && cfg.model.schema === SCHEMA ? cfg.model : null) || emptyModel();
+    let selected = null;
+    let mode = 'children';
+    const readonly = cfg.mode === 'readonly';
+
+    const canvas = h('div', {className: 'dblab-ce-canvas border rounded overflow-auto bg-white', tabIndex: 0});
+    canvas.setAttribute('role', 'group');
+    canvas.setAttribute('aria-label', s.ce_canvas);
+    const list = h('div', {className: 'list-group list-group-flush mb-2'});
+    const panel = h('div', {});
+    const result = h('div', {className: 'mt-2', 'aria-live': 'polite'});
+    const task = h('p', {className: 'small mb-2'});
+    const importInput = h('input', {type: 'file', accept: 'application/json,.json', className: 'd-none'});
+
+    const redraw = () => {
+        canvas.innerHTML = renderSvg(model).svg;
+        canvas.querySelectorAll('[data-kind]').forEach((node) => {
+            const active = selected && node.dataset.kind === selected.kind && node.dataset.id === selected.id;
+            node.classList.toggle('dblab-ce-selected', Boolean(active));
+        });
+    };
+    const drawList = () => {
+        const rows = [['entity', model.entities], ['relationship', model.relationships], ['generalization', model.generalizations]];
+        list.replaceChildren(...rows.flatMap(([kind, items]) => items.map((item) => {
+            const id = item.id || item.parent;
+            const parent = model.entities.find((e) => e.id === item.parent);
+            const label = kind === 'generalization' ? `${s.ce_generalization}: ${parent?.name}` : item.name;
+            const button = h('button', {type: 'button', className: 'list-group-item list-group-item-action py-1 small',
+                text: label});
+            button.setAttribute('aria-pressed', String(Boolean(selected && selected.kind === kind && selected.id === id)));
+            button.classList.toggle('active', Boolean(selected && selected.kind === kind && selected.id === id));
+            button.addEventListener('click', () => select(kind, id));
+            return button;
+        })));
+    };
+    const drawPanel = () => panel.replaceChildren(buildForm(model, selected, s, notify));
+    /**
+     * The model was changed by a form: draw again what depends on it.
+     *
+     * @param {string} kind 'soft' (the drawing only), 'hard' (the form too), 'hard-list' (the list too) or 'deleted'
+     */
+    function notify(kind) {
+        if (kind === 'deleted') {
+            selected = null;
+        }
+        redraw();
+        if (onChange) {
+            onChange(model);
+        }
+        if (kind !== 'soft') {
+            drawList();
+        }
+        if (kind === 'hard' || kind === 'deleted') {
+            drawPanel();
+        }
+    }
+    /**
+     * Select an element.
+     *
+     * @param {string} kind entity, relationship or generalization
+     * @param {string} id
+     */
+    function select(kind, id) {
+        selected = {kind, id};
+        drawList();
+        drawPanel();
+        redraw();
+    }
+
+    const add = (kind) => {
+        if (kind === 'entity') {
+            const id = nextId('e', model);
+            model.entities.push({id, name: s.ce_newentity, attributes: [{name: 'id', key: true}]});
+            select('entity', id);
+        } else if (kind === 'relationship') {
+            const id = nextId('r', model);
+            const ends = model.entities.slice(0, 2).map((entity, i) => ({entity: entity.id, card: i ? 'N' : '1'}));
+            model.relationships.push({id, name: s.ce_newrelationship, ends, attributes: []});
+            select('relationship', id);
+        } else if (model.entities.length > 1) {
+            const id = nextId('g', model);
+            model.generalizations.push({id, parent: model.entities[0].id, children: [model.entities[1].id], disjoint: true});
+            select('generalization', id);
+        } else {
+            showMessage(s.ce_needentities);
+        }
+    };
+
+    const showMessage = (text, kind = 'warning') => {
+        result.replaceChildren(h('div', {className: `alert alert-${kind} py-1 px-2 small mb-0`, role: 'status', text}));
+    };
+
+    const showTranslation = () => {
+        const problems = checkModel(model);
+        if (problems.length) {
+            const items = problems.map((p) => h('li', {text: `${s[`ce_problem_${p.code}`]} ${p.detail || ''}`.trim()}));
+            const box = h('div', {className: 'alert alert-warning py-1 px-2 small mb-0'}, s.ce_problems,
+                h('ul', {className: 'mb-0'}, ...items));
+            result.replaceChildren(box);
+            return;
+        }
+        const modeSelect = h('select', {className: 'form-select form-select-sm w-auto d-inline-block ms-1'});
+        GENERALIZATION_MODES.forEach((value) => {
+            modeSelect.append(h('option', {value, text: s[`ce_mode_${value}`], selected: value === mode}));
+        });
+        modeSelect.addEventListener('change', () => {
+            mode = modeSelect.value;
+            showTranslation();
+        });
+        const {sql, notes} = translate(model, {generalization: mode});
+        const noteList = notes.map((note) => {
+            const [code, detail] = note.split(':');
+            return h('li', {text: `${s[`ce_note_${code}`]} ${detail}`});
+        });
+        result.replaceChildren(
+            h('label', {className: 'small'}, s.ce_mode, modeSelect),
+            h('pre', {className: 'border rounded p-2 mb-1 small', text: sql}),
+            noteList.length ? h('ul', {className: 'small mb-0'}, ...noteList) : h('span'));
+    };
+
+    const button = (label, onClick, kind = 'secondary') => {
+        const node = h('button', {type: 'button', className: `btn btn-sm btn-${kind}`, text: label});
+        node.addEventListener('click', onClick);
+        return node;
+    };
+    const exportSvg = () => {
+        const {svg} = renderSvg(model, {standalone: true});
+        downloadFile('er-model.svg', svg, 'image/svg+xml');
+    };
+    const exportPng = async() => {
+        const {svg, width, height} = renderSvg(model, {standalone: true});
+        downloadFile('er-model.png', await svgToPng(svg, width, height), 'image/png');
+    };
+    const editing = readonly ? [] : [button(s.ce_addentity, () => add('entity'), 'primary'),
+        button(s.ce_addrelationship, () => add('relationship')), button(s.ce_addgeneralization, () => add('generalization'))];
+    const importing = readonly ? [] : [button(s.ce_importjson, () => importInput.click())];
+    const toolbar = h('div', {className: 'd-flex flex-wrap gap-1 mb-2', role: 'toolbar'}, ...editing,
+        button(s.ce_translate, showTranslation, 'success'), button(s.ce_exportsvg, exportSvg), button(s.ce_exportpng, exportPng),
+        button(s.ce_exportjson, () => downloadFile('er-model.json', JSON.stringify(model, null, 2), 'application/json')),
+        ...importing);
+    importInput.addEventListener('change', async() => {
+        const imported = importInput.files[0] ? parseModel(await importInput.files[0].text()) : null;
+        importInput.value = '';
+        if (!imported) {
+            showMessage(s.ce_importfailed);
+            return;
+        }
+        api.setModel(imported);
+    });
+
+    // Moving an entity, a relationship or a generalization with the pointer.
+    canvas.addEventListener('pointerdown', (event) => {
+        const node = event.target.closest('[data-kind]');
+        if (!node || readonly) {
+            return;
+        }
+        const kind = node.dataset.kind;
+        const id = node.dataset.id;
+        select(kind, id);
+        const pool = {entity: model.entities, relationship: model.relationships, generalization: model.generalizations}[kind];
+        const item = pool.find((candidate) => (candidate.id || candidate.parent) === id);
+        // The drawing is made again on every move, so its matrix is asked for each time.
+        const point = (e) => {
+            const matrix = canvas.querySelector('svg').getScreenCTM().inverse();
+            return new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix);
+        };
+        const start = point(event);
+        const origin = {x: item.x, y: item.y};
+        const move = (e) => {
+            const now = point(e);
+            item.x = Math.round(origin.x + now.x - start.x);
+            item.y = Math.round(origin.y + now.y - start.y);
+            redraw();
+        };
+        const stop = () => {
+            if (onChange) {
+                onChange(model);
+            }
+            canvas.removeEventListener('pointermove', move);
+            canvas.removeEventListener('pointerup', stop);
+        };
+        canvas.addEventListener('pointermove', move);
+        canvas.addEventListener('pointerup', stop);
+    });
+
+    // Examples of the plan: a task and a model which solves it.
+    const presetSelect = h('select', {className: 'form-select form-select-sm w-auto'});
+    presetSelect.setAttribute('aria-label', s.ce_presets);
+    presetSelect.append(h('option', {value: '', text: s.ce_presetchoose}));
+    PRESETS.filter((p) => p.language === 'er').forEach((p) => {
+        presetSelect.append(h('option', {value: p.id, text: p.title}));
+    });
+    presetSelect.addEventListener('change', () => {
+        const preset = PRESETS.find((p) => p.id === presetSelect.value);
+        // A confirmation is needed before the work in the editor is replaced.
+        // eslint-disable-next-line no-alert
+        if (preset && (!model.entities.length || window.confirm(s.ce_confirmreplace))) {
+            task.textContent = preset.task;
+            api.setModel(JSON.parse(JSON.stringify(preset.model)));
+        }
+        presetSelect.value = '';
+    });
+    const side = readonly ? h('span')
+        : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
+    el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, readonly ? h('span') : presetSelect, task, importInput,
+        h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
+            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas), side), result));
+    const api = {
+        getModel: () => model,
+        setModel: (next) => {
+            model = next;
+            selected = null;
+            result.replaceChildren();
+            drawList();
+            drawPanel();
+            redraw();
+            if (onChange) {
+                onChange(model);
+            }
+        },
+    };
+    api.setModel(model);
+    return api;
+};
