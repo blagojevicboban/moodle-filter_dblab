@@ -743,3 +743,83 @@ html.dblab-noscroll body {
     flex: 1 1 280px;
     max-width: 380px;
 }
+
+/* Class view and Follow the teacher (classlive.js). */
+.filter_dblab-live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.filter_dblab-live-badge {
+    font-weight: 600;
+}
+
+.filter_dblab-cls {
+    width: 96vw;
+    max-width: 80rem;
+    max-height: 92vh;
+    padding: 0.75rem;
+    border: 1px solid #888;
+    border-radius: 0.5rem;
+}
+
+.filter_dblab-cls-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.filter_dblab-cls-body {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) 1fr;
+    gap: 0.75rem;
+}
+
+.filter_dblab-cls-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 70vh;
+    overflow: auto;
+}
+
+.filter_dblab-cls-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+    border: 1px solid #888;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: inherit;
+}
+
+.filter_dblab-cls-card.active {
+    border-color: #0f6cbf;
+    box-shadow: 0 0 0 2px #0f6cbf;
+}
+
+.filter_dblab-cls-large {
+    min-width: 0;
+    overflow: auto;
+    max-height: 75vh;
+}
+
+.filter_dblab-cls-note,
+.filter_dblab-cls-empty,
+.filter_dblab-cls-missing {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+@media (max-width: 40rem) {
+    .filter_dblab-cls-body {
+        grid-template-columns: 1fr;
+    }
+}

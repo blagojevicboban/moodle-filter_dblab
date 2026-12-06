@@ -25,6 +25,7 @@ import Notification from 'core/notification';
 import {mountWorkspace} from './ui/workspace';
 import {mountServerWorkspace} from './ui/server_workspace';
 import {mountErEditor} from './ui/er_editor';
+import {attach} from './classlive';
 
 /**
  * Parse the JSON configuration attached to a DBLab container.
@@ -42,14 +43,64 @@ const readConfig = (el) => {
 };
 
 /**
+ * Mount one container.
+ *
+ * @param {HTMLElement} el Container element
+ * @param {Object} cfg Parsed dblab-v1 config
+ * @param {string} sqljsBase Base URL for sql.js WASM files
+ * @param {number} contextid Context of the page
+ * @returns {Promise<Object>} the adapter of the class view and follow the teacher (see classlive.js)
+ */
+const mountOne = (el, cfg, sqljsBase, contextid) => {
+    // Engine "er": the editor of a conceptual model (Chen), no database. Engine "mysql": the exercise runs on the
+    // CodeLab runner (MariaDB), not in the browser.
+    if (cfg.engine === 'er') {
+        return mountErEditor(el, cfg);
+    }
+    if (cfg.engine === 'mysql') {
+        return mountServerWorkspace(el, cfg, contextid);
+    }
+    return mountWorkspace(el, cfg, sqljsBase);
+};
+
+/**
+ * What the class view needs to show one copy of the work, read only, in another container.
+ *
+ * @param {Object} cfg Parsed dblab-v1 config of the exercise
+ * @param {string} sqljsBase Base URL for sql.js WASM files
+ * @param {number} contextid Context of the page
+ * @returns {Function} (element, json) => the mounted copy
+ */
+const copyMounter = (cfg, sqljsBase, contextid) => (element, json) => {
+    const state = JSON.parse(json);
+    const copy = {...cfg, mode: 'readonly', ui: {...cfg.ui, allowSessions: false, allowBackup: false}};
+    if (cfg.engine === 'er') {
+        copy.model = state;
+    } else {
+        copy.starterSql = state.t ?? '';
+        copy.sql = copy.starterSql;
+        if (state.d) {
+            copy.dataset = state.d;
+        }
+        if (state.l) {
+            copy.language = state.l;
+        }
+    }
+    return mountOne(element, copy, sqljsBase, contextid);
+};
+
+/**
  * Initialise all DBLab embeds on the page.
  *
  * @param {Object} [options={}] Configuration passed from PHP filter
  * @param {string} [options.sqljsBase] Base URL for sql.js WASM files
  * @param {number} [options.contextid] Context of the page, for the exercises that run on the CodeLab runner
+ * @param {Object} [options.work] The class view and follow the teacher: {contextid, share, view, broadcast, follow}
  */
 export const init = (options = {}) => {
     const sqljsBase = options.sqljsBase || `${window.M?.cfg?.wwwroot || ''}/filter/dblab/thirdparty/sqljs`;
+    const contextid = Number(options.contextid) || 0;
+    const work = options.work || null;
     const nodes = document.querySelectorAll('.dblab-embed, [data-dblab]');
     nodes.forEach((el) => {
         if (el.dataset.dblabMounted === '1') {
@@ -57,16 +108,13 @@ export const init = (options = {}) => {
         }
         el.dataset.dblabMounted = '1';
         const cfg = readConfig(el);
-        // Engine "er": the editor of a conceptual model (Chen), no database. Engine "mysql": the exercise runs on the
-        // CodeLab runner (MariaDB), not in the browser.
-        let mounted;
-        if (cfg.engine === 'er') {
-            mounted = mountErEditor(el, cfg);
-        } else if (cfg.engine === 'mysql') {
-            mounted = mountServerWorkspace(el, cfg, Number(options.contextid) || 0);
-        } else {
-            mounted = mountWorkspace(el, cfg, sqljsBase);
-        }
-        mounted.catch(Notification.exception);
+        mountOne(el, cfg, sqljsBase, contextid).then((adapter) => {
+            // A workspace which only shows a model or a script (no editor) has no work to share.
+            if (work && work.contextid && adapter && adapter.getState) {
+                adapter.mount = copyMounter(cfg, sqljsBase, contextid);
+                return attach({adapter, work});
+            }
+            return null;
+        }).catch(Notification.exception);
     });
 };

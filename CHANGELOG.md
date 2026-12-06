@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- Class view, Follow the teacher and Restore original, as in CodeLab and Algorithm: a student's own copy of an exercise is kept on the server, the teacher sees the copies of the class, broadcasts an exercise live and the students follow it (never automatically). Works for the SQLite workspace, the MariaDB workspace and the ER editor. New capabilities `filter/dblab:sharework`, `viewclasswork` and `broadcast`.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

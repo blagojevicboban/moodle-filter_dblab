@@ -699,4 +699,41 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         erHost.classList.remove('d-none');
         await ensureErMounted();
     }
+
+    // What the class view and follow the teacher need (see classlive.js): the text of the editor, its language and dataset.
+    const listeners = [];
+    const getState = () => JSON.stringify({l: language, d: datasetSel?.value || activeDataset.id, t: textarea?.value ?? ''});
+    let last = getState();
+    const changed = () => {
+        const now = getState();
+        if (now !== last) {
+            last = now;
+            listeners.forEach((callback) => callback());
+        }
+    };
+    textarea?.addEventListener('input', changed);
+    textarea?.addEventListener('change', changed);
+    datasetSel?.addEventListener('change', changed);
+    languageSel?.addEventListener('change', changed);
+    return {
+        root,
+        editable: !isReadonly && Boolean(textarea),
+        original: last,
+        getState,
+        onChange: (callback) => listeners.push(callback),
+        setState: (json) => {
+            const state = JSON.parse(json);
+            if (state.l && state.l !== language && languages.includes(state.l)) {
+                switchLanguage(state.l);
+            }
+            if (state.d && datasetSel && datasetSel.value !== state.d && getDataset(state.d)) {
+                datasetSel.value = state.d;
+                resetDatabase(getDataset(state.d).sql);
+            }
+            if (textarea && textarea.value !== state.t) {
+                setEditor(state.t ?? '');
+            }
+            last = getState();
+        },
+    };
 };

@@ -94,16 +94,29 @@ const svgToPng = (svg, width, height) => new Promise((resolve, reject) => {
  *
  * @param {HTMLElement} el Container
  * @param {Object} [cfg] dblab-v1 configuration; cfg.model is an er-v1 model to start with, cfg.mode 'readonly' only shows it
- * @param {Function} [onChange] Called with the model after every change
+ * @param {Function} [onModelChange] Called with the model after every change
  * @returns {Promise<{getModel: Function, setModel: Function}>}
  */
-export const mountErEditor = async(el, cfg = {}, onChange = null) => {
+export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const vals = await getStrings(KEYS.map((key) => ({key, component: 'filter_dblab'})));
     const s = Object.fromEntries(KEYS.map((key, i) => [key, vals[i]]));
     let model = (cfg.model && cfg.model.schema === SCHEMA ? cfg.model : null) || emptyModel();
     let selected = null;
     let mode = 'children';
     const readonly = cfg.mode === 'readonly';
+    // The class view and follow the teacher (see classlive.js) hear of the changes too.
+    const listeners = [];
+    let last = JSON.stringify(model);
+    const onChange = (next) => {
+        const now = JSON.stringify(model);
+        if (now !== last) {
+            last = now;
+            listeners.forEach((callback) => callback());
+        }
+        if (onModelChange) {
+            onModelChange(next);
+        }
+    };
 
     const canvas = h('div', {className: 'dblab-ce-canvas border rounded overflow-auto bg-white', tabIndex: 0});
     canvas.setAttribute('role', 'group');
@@ -322,5 +335,17 @@ export const mountErEditor = async(el, cfg = {}, onChange = null) => {
         },
     };
     api.setModel(model);
-    return api;
+    last = JSON.stringify(model);
+    return {
+        ...api,
+        root: el,
+        editable: !readonly,
+        original: last,
+        getState: () => JSON.stringify(model),
+        onChange: (callback) => listeners.push(callback),
+        setState: (json) => {
+            api.setModel(parseModel(json) || emptyModel());
+            last = JSON.stringify(model);
+        },
+    };
 };

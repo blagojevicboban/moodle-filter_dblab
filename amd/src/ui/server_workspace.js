@@ -38,7 +38,7 @@ let seq = 0;
  * @param {HTMLElement} el Container of the exercise
  * @param {Object} cfg dblab-v1 configuration; setupSql (or customSchemaSql) prepares the database, sql is the start text
  * @param {number} contextid Context of the page (for the web service)
- * @returns {Promise<void>}
+ * @returns {Promise<Object>} what the class view and follow the teacher need (see classlive.js)
  */
 export const mountServerWorkspace = async(el, cfg, contextid) => {
     const vals = await getStrings(KEYS.map((key) => ({key, component: 'filter_dblab'})));
@@ -132,4 +132,24 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
         }
     };
     run.addEventListener('click', runCode);
+
+    const listeners = [];
+    let last = textarea.value;
+    textarea.addEventListener('input', () => {
+        if (textarea.value !== last) {
+            last = textarea.value;
+            listeners.forEach((callback) => callback());
+        }
+    });
+    return {
+        root,
+        editable: cfg.mode !== 'readonly',
+        original: last,
+        getState: () => JSON.stringify({t: textarea.value}),
+        onChange: (callback) => listeners.push(callback),
+        setState: (json) => {
+            textarea.value = JSON.parse(json).t ?? '';
+            last = textarea.value;
+        },
+    };
 };

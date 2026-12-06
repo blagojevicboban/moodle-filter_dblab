@@ -45,9 +45,19 @@ class text_filter extends \core_filters\text_filter {
             return $text;
         }
         $sqljsbase = $CFG->wwwroot . '/filter/dblab/thirdparty/sqljs';
+        // The class view and follow the teacher: students keep their copies, teachers see the class and broadcast.
+        $context = $PAGE->context;
+        $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
+        if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+            $work['share'] = has_capability('filter/dblab:sharework', $context);
+            $work['view'] = has_capability('filter/dblab:viewclasswork', $context);
+            $work['broadcast'] = has_capability('filter/dblab:broadcast', $context);
+            $work['follow'] = !$work['broadcast'];
+        }
         $PAGE->requires->js_call_amd('filter_dblab/viewer', 'init', [[
             'sqljsBase' => $sqljsbase,
             'contextid' => $this->context->id,
+            'work' => $work,
         ]]);
         return $text;
     }
