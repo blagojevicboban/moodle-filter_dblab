@@ -22,13 +22,13 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 
 ![DBLab Live ER Diagram](docs/screenshots/03-er-diagram.png)
 
-## Indexes, transactions and backups
+## Indexes, transactions, ORM, unit tests and backups
 
 - **Query plan** shows `EXPLAIN QUERY PLAN` of every query in the editor as a tree, marking full scans, index searches
-- **ORM view** (button next to the query plan) shows the live schema as C# classes in EF Core style (keys, foreign keys, reference and collection navigations) and a small query builder that writes the LINQ expression and the SQL side by side. Without `Include` it also lists the extra query that runs once per row (the N+1 problem). Nothing is parsed or executed as LINQ.
-- **Database tests** (the Run tests button) read tests from the editor: `-- test: name`, the SQL action, then `-- expect error` and/or `-- check: query` with `-- rows: [[...]]`. Each test runs on a fresh copy of the saved data and shows passed or failed with the reason.
   and temporary B-trees. The script runs inside a savepoint which is rolled back, so one script can compare a query
   before and after `CREATE INDEX`.
+- **ORM view** (button next to the query plan) shows the live schema as C# classes in EF Core style (keys, foreign keys, reference and collection navigations) and a small query builder that writes the LINQ expression and the SQL side by side. Without `Include` it also lists the extra query that runs once per row (the N+1 problem). Nothing is parsed or executed as LINQ.
+- **Database tests** (the Run tests button) read tests from the editor: `-- test: name`, the SQL action, then `-- expect error` and/or `-- check: query` with `-- rows: [[...]]`. Each test runs on a fresh copy of the saved data and shows passed or failed with the reason.
 - **Second session** opens another connection to the same database. Uncommitted changes are not visible to it, and it
   gets `database is locked` when it tries to write while the first one holds a lock.
 - **Backup** exports the database as an SQL dump or a `.sqlite` file and restores either (up to 10 MB). Files stay in
@@ -62,14 +62,22 @@ The editor has a language switch beside the presets.
 The embed configuration takes `language` (`sql`, `ra` or `fd`), `ui.allowAlgebra`, `ui.allowNormalization` and
 `ui.allowLanguages` (`false` keeps the editor in its language).
 
+## Conceptual ER editor (Chen)
+
+An exercise with `"engine": "er"` opens a conceptual ER editor in Chen notation (`er-v1` JSON): strong and weak
+entities, key/composite/multivalued/derived attributes, 1:1/1:N/M:N/n-ary relationships with cardinality and
+participation, and generalizations (disjoint/overlapping, total/partial). The **Translate to tables** action generates
+SQLite `CREATE TABLE` DDL using any of the three ISA translation strategies. Models can be exported as SVG, PNG or JSON,
+and presets 40-46 provide ready-made conceptual ER tasks.
+
 ## MariaDB on the CodeLab runner
 
 An exercise with `"engine": "mysql"` in its configuration runs on the CodeLab runner instead of in the browser, so the
-stored routines, cursors, handlers and `CALL` of MariaDB work. It needs the plugin `tiny_codelab` (its web service
-`tiny_codelab_run`), a runner with SQL set up, and the capability `tiny/codelab:run`. Without them the exercise shows a
-message. `setupSql` (MariaDB dialect) prepares the database before each run; the student's code follows it. A result
-with one table is shown as a grid, anything else as the text of the client. This first step has no schema tree, ER
-diagram, plan or second session (those stay SQLite-only); practice accounts and the checks come next.
+stored routines, cursors, handlers, `CALL`, practice accounts and `{grant}`/`{revoke}` steps of MariaDB work. It needs
+the plugin `tiny_codelab` (its web service `tiny_codelab_run`), a runner with SQL set up, and the capability
+`tiny/codelab:run`. Without them the exercise shows a message. `setupSql` (MariaDB dialect) prepares the database before
+each run; the student's code follows it. A result with one table is shown as a grid, anything else as the text of the
+client.
 
 ## Requirements
 

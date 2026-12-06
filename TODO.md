@@ -8,12 +8,13 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.2.0 (sa fazama D1 i D4; SQLite 3.54 u pregledaču preko `sql.js`, ER
-dijagram iz šeme, Query Stepper, relaciona algebra, normalizacija, 6 skupova podataka, 39 preseta), `tiny_dblab` 1.1.0, `qtype_dblab` 1.1.0 (režimi
-`select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`; serverska provera preko
-`PDO_SQLITE`), sva tri čista.
-
-Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
+Stanje: `filter_dblab` 1.3.0 (SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
+konceptualni ER editor u Čenovoj notaciji sa prevođenjem u tabele, Query Stepper, plan upita, druga sesija, rezervne
+kopije, relaciona algebra, normalizacija, ORM pogled, jedinični testovi baze, 6 skupova podataka, 49 preseta grupisanih
+po BP II/III), `tiny_dblab` 1.2.0 (izbor okruženja `sqlite` / `mysql` / `er` i grupisani preseti), `qtype_dblab` 1.2.0
+(10 režima: `select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`,
+`routine_result`, `grants_state`, `er_model`, `db_tests`, plus 6 XML banaka pitanja u `examples/bp-2/` i
+`examples/bp-3/`).
 
 ---
 
@@ -21,96 +22,41 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 ### II razred
 
-| Tema (T + V) | Pokrivenost | Šta ima | Šta fali |
-|---|---|---|---|
-| Osnovni pojmovi (3 + 6) | ~50 % | SUBP u pregledaču, stablo šeme | – (teorija) |
-| Konceptualni model (6 + 12) | ~25 % | ER dijagram **izveden iz tabela** (vrane noge, `+ Table`, `+ Relation N:M`) | **konceptualni ER editor** (Čenova notacija: entitet, atribut, ključ, veza sa kardinalnošću i participacijom, slabi entitet, **generalizacija/specijalizacija**, **agregacija**) i ocenjivanje ER dijagrama |
-| Relacioni model (7 + 16) | ~80 % | ograničenja, `skola_normalization_3nf`, relaciona algebra, funkcionalne zavisnosti i normalizacija (alat i qtype) | **prevođenje ER → relacioni** (provera), sa D3 |
-| Osnove SQL-a (3) | ✅ | DDL/DML/upiti | DCL i TCL kao pojmovi (SQLite nema `GRANT`) |
-| Definisanje strukture (6 + 14) | ✅ | `CREATE`, `ALTER`, ograničenja, `ddl_schema` | prikaz definicije tabele kao vežba |
-| Upiti nad jednom tabelom (10 + 22) | ✅ | `SELECT`, `WHERE`, `ORDER BY`, `DISTINCT`, `LIMIT`, funkcije | funkcije konverzije (dijalekt: SQLite ima `CAST`, nema `TO_CHAR`; dokumentovati) |
+| Tema (T + V) | Pokrivenost | Šta ima |
+|---|---|---|
+| Osnovni pojmovi (3 + 6) | ✅ | SUBP u pregledaču, stablo šeme |
+| Konceptualni model (6 + 12) | ✅ | konceptualni ER editor (`engine: "er"`, Čenova notacija: entitet, slab entitet, atributi, veze 1:1/1:N/M:N, generalizacija), izvoz SVG/PNG/JSON, preseti 40–45, `er_model` ocenjivanje |
+| Relacioni model (7 + 16) | ✅ | ograničenja, prevođenje ER → relacioni (3 varijante generalizacije), relaciona algebra, funkcionalne zavisnosti i normalizacija (alat i qtype) |
+| Osnove SQL-a (3) | ✅ | DDL/DML/DQL, TCL (transakcije/sesije), DCL (`GRANT`/`REVOKE` u `mysql` režimu) |
+| Definisanje strukture (6 + 14) | ✅ | `CREATE`, `ALTER`, ograničenja, `ddl_schema` |
+| Upiti nad jednom tabelom (10 + 22) | ✅ | `SELECT`, `WHERE`, `ORDER BY`, `DISTINCT`, `LIMIT`, funkcije (`CAST` u SQLite-u) |
 
 ### III razred (samo vežbe)
 
-| Tema (V) | Pokrivenost | Šta fali |
+| Tema (V) | Pokrivenost | Šta ima |
 |---|---|---|
-| Sažimanje i grupisanje (8) | ✅ | – |
-| Spojevi (16) | ✅ | – |
-| Podupiti i skupovne operacije (10) | ✅ | – |
-| Promena sadržaja (6) | ✅ | – |
-| Indeksi, pogledi, okidači (8) | ✅ | – |
-| Funkcije, procedure, kursori (14) | **0 %** | SQLite nema uskladištene procedure, funkcije u SQL-u ni kursore; plan traži T-SQL ili PL/SQL |
-| Upravljačke naredbe (6) | ~65 % | **korisnici i prava** (`CREATE USER`, `GRANT`, `REVOKE`) |
+| Sažimanje i grupisanje (8) | ✅ | `GROUP BY`, `HAVING`, agregatne funkcije, Query Stepper |
+| Spojevi (16) | ✅ | `INNER`, `LEFT`, samo-spoj, višestruki spojevi |
+| Podupiti i skupovne operacije (10) | ✅ | podupiti, `UNION`, `INTERSECT`, `EXCEPT` |
+| Promena sadržaja (6) | ✅ | `INSERT`, `UPDATE`, `DELETE`, `dml_state` |
+| Indeksi, pogledi, okidači (8) | ✅ | stablo šeme, `EXPLAIN QUERY PLAN`, provera indeksa/pogleda/okidača |
+| Funkcije, procedure, kursori (14) | ✅ | `engine: "mysql"` preko CodeLab runner-a (MariaDB), `routine_result` ocenjivanje, banka pitanja |
+| Upravljačke naredbe (6) | ✅ | druga sesija i zaključavanje u SQLite-u; praksa naloga, `GRANT`/`REVOKE`, `grants_state` ocenjivanje |
+
+### IV razred (veza sa BP)
+
+| Oblast | Pokrivenost | Šta ima |
+|---|---|---|
+| Veb programiranje IV: ORM i transakcije | ✅ | ORM pogled (C# EF Core klase + LINQ/SQL graditelj sa N+1), druga sesija |
+| Razvoj softverskih projekata IV: jedinično testiranje baze | ✅ | `-- test:` blokovi u radnom prostoru, `db_tests` režim ocenjivanja |
+| Projektni zadatak (4 faze) | ✅ | preseti 46–49 (ER → relacioni → fizički model → upiti nad bibliotekom) |
 
 ---
 
-## 2. Faze
+## 2. Opciona buduća proširenja (van plana 1.3.0 / 1.2.0)
 
-Faze D1 (indeksi, okidači, transakcije, rezervne kopije) i D4 (relaciona algebra, normalizacija) su urađene.
+Sve planirane faze (D1–D6) su završene. Sledeće stavke su opcionalne za kasnija izdanja:
 
-Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
-
-### D2: Server mod: MySQL/MariaDB preko codelab-runner-a (`1.3.0`, L) **[dizajn]**
-
-Teme III razreda „Funkcije, procedure, kursori“ (14 časova) i „Upravljačke naredbe“ (korisnici, prava) ne mogu u
-SQLite-u. README već upućuje na CodeLab za MySQL; predlog je da DBLab dobije isti izvršni put.
-
-- **`engine: "mysql"`** u konfiguraciji vežbe: upit ide na codelab-runner (već ima MySQL sandbox po učeniku,
-  `CODELAB_MYSQL_PASSWORD`), rezultat se prikazuje u istoj mreži rezultata, ER dijagram iz `information_schema`.
-- Podržano: `CREATE FUNCTION`, `CREATE PROCEDURE`, `DECLARE … CURSOR`, `IF`, `WHILE`, `LOOP`, `HANDLER`, `CALL`,
-  `CREATE USER`, `GRANT`, `REVOKE`, `SHOW GRANTS`, prijava kao drugi korisnik (da se vidi zabrana), `mysqldump`-stil
-  izvoz.
-- **qtype**: novi režimi `routine_result` (poziv funkcije ili procedure sa skrivenim argumentima, kao skriveni testovi),
-  `grants_state` (prava korisnika posle skripte učenika); provera se izvršava na runner-u, ne u `PDO_SQLITE`.
-- **Pitanja za maintainera**: (a) DBLab koristi runner direktno ili preko `tiny_codelab` backend sloja; (b) MySQL ili
-  i SQL Server (plan Veb programiranja IV koristi SQL Server, a BP ostavlja izbor nastavniku: „T-SQL, PL/SQL …“);
-  (c) šta kad runner nije podešen (vežba se prikazuje sa porukom, kao u CodeLab-u).
-
-### D3: Konceptualni ER model (`1.4.0`, L) **[dizajn]**
-
-- **Editor ER dijagrama u Čenovoj notaciji**: entitet (jak, slab), atribut (ključni, višeznačni, izvedeni, složen),
-  veza (stepen, kardinalnost 1:1, 1:N, M:N, participacija obavezna/opciona), generalizacija/specijalizacija (ISA,
-  disjunktna/preklapajuća, potpuna/delimična), agregacija. Čuva se kao JSON (`er-v1`), izvoz PNG/SVG.
-- **Prevođenje u relacioni model**: dugme „Prevedi“ predlaže tabele po pravilima (M:N → vezna tabela, slab entitet →
-  složen ključ, ISA → tri varijante); učenik može da uporedi svoj `CREATE TABLE` sa predlogom.
-- **qtype**: režim `er_model` poredi dijagram učenika sa rešenjem nastavnika (entiteti po imenu uz sinonime, atributi,
-  ključevi, veze sa kardinalnošću; delimični bodovi po stavci; nazivi se porede bez velikih slova i dijakritika).
-- **Preseti**: vežbe iz plana: entitet/atribut/instanca/identifikator, veze 1:1 i 1:N, veze M:N, ER sa generalizacijom
-  i agregacijom; pisani pod opisom poslovanja (škola, biblioteka, bolnica: postojeći skupovi podataka).
-- **Pitanje za maintainera**: da li proširiti postojeći `erdiagram.js` (deli se sa `tiny_codelab`, `VENDOR.json`) ili
-  napraviti poseban konceptualni editor; i notacija (Čen ili vrane noge za oba nivoa).
-
-### D5: ORM i jedinično testiranje baze (`1.5.0`, M) **[dizajn]**
-
-- **ORM pogled** (Veb programiranje IV, RSP IV): za tabelu prikaz klase modela (C# ili JS) i mapiranje kolona,
-  navigacionih svojstava i stranih ključeva; LINQ ili ORM izraz pored SQL-a koji generiše (`Where`, `OrderBy`,
-  `Include`), za razumevanje N+1 problema. Samo prikaz i poređenje, bez pravog EF Core-a.
-- **Jedinični testovi baze**: vežba u kojoj učenik piše testove kao SQL upite sa očekivanim rezultatom (npr.
-  „posle `INSERT` sa negativnom količinom tabela je nepromenjena“); DBLab ih pokreće i prikazuje prošao/pao. Veza sa
-  qtype skrivenim testovima.
-
-### D6: Preseti po planu i banka pitanja (S)
-
-- Grupe preseta **„Baze podataka II“** i **„Baze podataka III (plan 2024)“** redom tema i vežbi iz plana, svaka sa
-  ishodom u opisu; četiri faze projektnog zadatka iz plana (ER → relacioni → fizički model → upiti) kao jedan vođeni
-  projekat nad novim skupom podataka koji učenik bira.
-- Banka pitanja (XML, `examples/bp-2/`, `examples/bp-3/`, export-ignore) prema proverama koje plan navodi na kraju tema
-  (ER za poslovni zahtev, ER → relacioni do 3NF, relaciona algebra, kreiranje baze sa ograničenjima, upiti po temama,
-  indeksi/pogledi/okidači, funkcije i procedure).
-
----
-
-## 3. Redosled
-
-| Verzija | Faze | Zašto |
-|---|---|---|
-| `1.3.0` | D2 | 20 časova III razreda danas nema alat |
-| `1.4.0` | D3 | konceptualni model je 18 časova II razreda |
-| kasnije | D5, D6 | ORM, testovi, zaokruživanje |
-
-## 4. Pre početka
-
-1. Issue „DBLab i plan Baza podataka“ sa §1 i §3; dizajn-komentari za D2 (runner), D3 (ER editor i deljeni kod sa
-   `tiny_codelab`) i D5.
-2. Novi režimi provere: ista logika u pregledaču i u PHP-u (`verifier.php`), PHPUnit i Node testovi, Behat za preset,
-   stringovi u `en`, `sr_lt`, `sr_cr`.
+- **Konceptualni ER — agregacija**: podrška za agregaciju (veza tretirana kao entitet) u `er-v1` modelu, Čenovom editoru i `er_model` ocenjivanju.
+- **Server mod (`engine: "mysql"`) — proširenja**: ER dijagram iz `information_schema` i `mysqldump`-stil izvoz za MariaDB vežbe.
+- **SQL Server (T-SQL)**: eventualna podrška za T-SQL dijalekt ako runner dobije SQL Server kontejner.

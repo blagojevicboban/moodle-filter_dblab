@@ -1,4 +1,4 @@
-<p><strong>Zero-install, 100% client-side SQLite database sandbox, live ER diagram and step-by-step SQL query inspector for Moodle.</strong></p>
+<p><strong>Interactive database lab filter for Moodle: zero-install browser SQLite sandbox, MariaDB/MySQL server runner, conceptual Chen ER editor, relational algebra, normalization, ORM view and database unit tests.</strong></p>
 
 <p>
 <a href="https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml"><img src="https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
@@ -8,42 +8,34 @@
 
 <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
 
-<p><strong>DBLab vs. CodeLab:</strong> DBLab runs <strong>SQLite</strong> completely inside the student's browser (WebAssembly) with zero external runner or server configuration — ideal for shared hosting and quick classroom setup. For MySQL/MariaDB labs with a backend runner, use the CodeLab plugins.</p>
-
-<p><strong>What's new in 1.2.0</strong></p>
+<p><strong>What's new in 1.3.0</strong></p>
 <ul>
-<li><strong>Relational algebra:</strong> evaluate σ, π, ⋈, ÷ and the set operators, with an expression tree and the SQL behind it.</li>
-<li><strong>Normalization:</strong> closures, candidate keys, normal forms and a check of your own decomposition.</li>
-<li><strong>Query plan, second session, backups:</strong> see how a query runs, try transactions and locks, export and import the database.</li>
-<li><strong>14 new presets:</strong> 39 in total.</li>
-</ul>
-
-<p><strong>Features</strong></p>
-<ul>
-<li><strong>Zero-install SQLite:</strong> runs in the browser with WebAssembly, no server needed.</li>
-<li><strong>Schema tree, autocomplete and result grid:</strong> with CSV export and an ER diagram.</li>
-<li><strong>Query stepper:</strong> follows a SELECT through FROM, WHERE, GROUP BY, HAVING and the final result.</li>
+<li><strong>MariaDB / MySQL engine:</strong> exercises with <code>engine: "mysql"</code> run on the CodeLab runner for stored routines, cursors, practice accounts and <code>GRANT</code>/<code>REVOKE</code>.</li>
+<li><strong>Conceptual ER editor (Chen):</strong> draw entities, weak entities, composite/multivalued/derived attributes, relationships and generalizations, translate to SQL tables (3 ISA strategies) and export SVG, PNG or JSON.</li>
+<li><strong>ORM view &amp; database unit tests:</strong> inspect the schema as C# EF Core classes with a LINQ/SQL query builder (including N+1), and run <code>-- test:</code> blocks on a fresh copy of the database.</li>
+<li><strong>49 grouped presets:</strong> organised by Databases II and III, including conceptual ER tasks (40-45) and a four-phase library project (46-49).</li>
 </ul>
 
 <p><strong>Key features</strong></p>
 <ul>
-<li><strong>Zero server setup:</strong> Bundled <code>sql.js</code> (SQLite 3.54.1) runs in the browser with no external CDN, Docker or runner service.</li>
-<li><strong>Reset DB in one click:</strong> Students freely experiment with <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE TABLE</code> and <code>ALTER TABLE</code>, then restore the initial database instantly.</li>
-<li><strong>Live schema tree &amp; ER diagram:</strong> Real-time table/column sidebar with PK/FK indicators, click-to-insert names, schema-aware SQL autocomplete and a lazy-loaded SVG ER diagram (Crow's Foot &amp; Chen).</li>
-<li><strong>Query Stepper:</strong> Inspects <code>SELECT</code> queries clause by clause (<code>FROM/JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT/ORDER BY</code>) to make joins and grouping transparent.</li>
-<li><strong>Relational algebra and normalization:</strong> Evaluate σ, π, ⋈, ÷ and the set operators with an expression tree, and work out closures, candidate keys, normal forms and decompositions.</li>
-<li><strong>Indexes, transactions and backups:</strong> Query plans as a tree, a second session on the same database to see isolation and locking, and export and import of SQL dumps or <code>.sqlite</code> files.</li>
-<li><strong>6 built-in datasets &amp; 39 presets:</strong> School, Library, Online Store, Company/HR, Movies and Hospital databases with 39 ready-to-use exercises.</li>
+<li><strong>Zero server setup for SQLite:</strong> Bundled <code>sql.js</code> (SQLite 3.54.1) runs completely in the browser with no external CDN, Docker or runner service.</li>
+<li><strong>Optional MariaDB / MySQL runner:</strong> Switch an exercise to <code>engine: "mysql"</code> to run stored procedures, functions, cursors and privilege tasks via <code>tiny_codelab</code>.</li>
+<li><strong>Live schema tree &amp; ER diagrams:</strong> Real-time table/view/index/trigger sidebar, click-to-insert identifiers, schema-aware autocomplete, live schema ER diagram and a standalone conceptual Chen ER editor.</li>
+<li><strong>Query Stepper, plans, sessions &amp; backups:</strong> Step through <code>SELECT</code> clauses, inspect <code>EXPLAIN QUERY PLAN</code> trees, open a second session for transactions/locks, and export/import SQL dumps or <code>.sqlite</code> files.</li>
+<li><strong>Relational algebra &amp; normalization:</strong> Evaluate relational algebra expressions with tree and SQL translation, and compute attribute closures, candidate keys, minimal cover, normal forms and 3NF decompositions.</li>
+<li><strong>ORM view &amp; database unit tests:</strong> Explore C# EF Core model classes and LINQ-to-SQL translation (including N+1), and run declarative SQL unit tests against the database.</li>
+<li><strong>6 built-in datasets &amp; 49 presets:</strong> School, Library, Online Store, Company/HR, Movies and Hospital databases with 49 curriculum-aligned exercises.</li>
 </ul>
 
 <p><strong>The DBLab plugins</strong></p>
 <ul>
-<li><strong>DBLab Viewer</strong> (<code>filter_dblab</code>) — renders interactive SQLite labs in Moodle content <em>(this plugin)</em>.</li>
-<li><strong>DBLab for TinyMCE</strong> (<code>tiny_dblab</code>) — TinyMCE dialog to insert and edit DBLab blocks.</li>
-<li><strong>DBLab SQL question type</strong> (<code>qtype_dblab</code>) — auto-graded SQLite quiz questions with isolated server-side PHP verification.</li>
+<li><strong>DBLab Viewer</strong> (<code>filter_dblab</code>) &#8212; renders interactive SQLite, MariaDB/MySQL and conceptual ER labs in Moodle content <em>(this plugin)</em>.</li>
+<li><strong>DBLab for TinyMCE</strong> (<code>tiny_dblab</code>) &#8212; TinyMCE dialog to insert and edit DBLab blocks.</li>
+<li><strong>DBLab SQL question type</strong> (<code>qtype_dblab</code>) &#8212; auto-graded SQL, relational algebra, normalization, ER model, routine, privilege and database unit-test quiz questions.</li>
 </ul>
 
 <p><strong>Requirements</strong></p>
 <ul>
 <li>Moodle 4.5 to 5.3, PHP 8.2+.</li>
+<li>Optional: <code>tiny_codelab</code> with a configured SQL runner for <code>engine: "mysql"</code> exercises.</li>
 </ul>
