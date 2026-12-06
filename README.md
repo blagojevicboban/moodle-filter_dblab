@@ -89,6 +89,14 @@ the plugin `tiny_codelab` (its web service `tiny_codelab_run`), a runner with SQ
 each run; the student's code follows it. A result with one table is shown as a grid, anything else as the text of the
 client.
 
+## Class view and Follow the teacher
+
+Students keep their own copy of an exercise on the server (the teacher sees it, the student can continue on another device)
+and **Restore original** brings back the starting state. The teacher's **Class view** lists the copies of the class, shows
+one large and can hide the names. **Broadcast live** lets the students follow the teacher: it is never automatic, the
+workspace is locked while following, **Take a copy** keeps the teacher's work. It works for the SQLite and MariaDB
+workspaces and the ER editor. Capabilities: `filter/dblab:sharework`, `filter/dblab:viewclasswork`, `filter/dblab:broadcast`.
+
 ## Requirements
 
 - Moodle 4.5 to 5.3, PHP 8.2+
