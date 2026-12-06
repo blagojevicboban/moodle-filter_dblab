@@ -692,4 +692,53 @@ html.dblab-noscroll body {
 .dblab-workspace[data-labtheme="hc-black"] {
     background-color: #fff;
     filter: invert(1) hue-rotate(180deg) contrast(1.5);
+
+.dblab-ce-canvas {
+    min-height: 360px;
+    max-height: 70vh;
+}
+
+.dblab-ce-canvas svg {
+    max-width: none;
+    cursor: default;
+}
+
+.dblab-ce-canvas [data-kind] {
+    cursor: grab;
+}
+
+.dblab-ce-canvas .er-shape {
+    fill: #fff;
+    stroke: #333;
+    stroke-width: 1.5;
+}
+
+.dblab-ce-canvas .er-link {
+    stroke: #333;
+    stroke-width: 1.3;
+}
+
+.dblab-ce-canvas text {
+    font: 13px sans-serif;
+    fill: #111;
+}
+
+.dblab-ce-canvas .er-small {
+    font-size: 11px;
+}
+
+.dblab-ce-canvas .er-card {
+    font-weight: bold;
+    fill: #a00;
+}
+
+.dblab-ce-canvas .dblab-ce-selected > .er-shape,
+.dblab-ce-canvas .dblab-ce-selected .er-shape {
+    stroke: #0a58ca;
+    stroke-width: 3;
+}
+
+.dblab-ce-side {
+    flex: 1 1 280px;
+    max-width: 380px;
 }

@@ -159,3 +159,35 @@ test('a relationship of three entities has a table with the three keys', () => {
     const table = tableByName(translate(model), 'predaje');
     assert.deepEqual(table.primaryKey, ['ucenik_jmbg', 'predmet_sifra', 'odeljenje_id']);
 });
+
+const {renderSvg, layout} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/er_svg.js')).href);
+
+test('the drawing gives a place to every element and marks keys, weak entities and total participation', () => {
+    const model = school();
+    model.entities.push({id: 'c', name: 'Cas <1>', weak: true, identifiedBy: 'r3', attributes: [attr('broj', {key: true})]});
+    model.relationships.push({id: 'r3', name: 'ima', identifying: true, ends: [{entity: 'o', card: '1'}, {entity: 'c', card: 'N', total: true}]});
+    const {svg, width, height} = renderSvg(model, {standalone: true});
+    assert.ok(model.entities.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y)));
+    assert.ok(model.relationships.every((r) => Number.isFinite(r.x) && Number.isFinite(r.y)));
+    assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+    assert.ok(width >= 600 && height >= 360);
+    // One data-id for each entity and relationship; the text is escaped; the key is underlined.
+    for (const id of ['o', 'u', 'p', 'c', 'r1', 'r2', 'r3']) {
+        assert.ok(svg.includes(`data-id="${id}"`), id);
+    }
+    assert.ok(svg.includes('Cas &lt;1&gt;'));
+    assert.ok(svg.includes('text-decoration="underline"'));
+    // The weak entity has a second rectangle; the identifying relationship a second diamond.
+    assert.equal((svg.match(/<polygon points="[^"]*" class="er-shape"\/>/g) || []).length, 3 + 1);
+    assert.ok(svg.includes('ISA') === false);
+});
+
+test('a generalization is drawn with ISA and d or o; places given are kept', () => {
+    const model = {schema: 'er-v1', entities: [
+        {id: 'a', name: 'A', x: 10, y: 20, attributes: [attr('id', {key: true})]},
+        {id: 'b', name: 'B', attributes: []}, {id: 'c', name: 'C', attributes: []}],
+    relationships: [], generalizations: [{parent: 'a', children: ['b', 'c'], disjoint: true, total: true}]};
+    const {svg} = renderSvg(layout(model));
+    assert.equal([model.entities[0].x, model.entities[0].y].join(), '10,20');
+    assert.ok(svg.includes('ISA') && svg.includes('data-kind="generalization"'));
+});

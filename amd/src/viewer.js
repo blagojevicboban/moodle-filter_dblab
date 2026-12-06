@@ -24,6 +24,7 @@
 import Notification from 'core/notification';
 import {mountWorkspace} from './ui/workspace';
 import {mountServerWorkspace} from './ui/server_workspace';
+import {mountErEditor} from './ui/er_editor';
 
 /**
  * Parse the JSON configuration attached to a DBLab container.
@@ -56,9 +57,16 @@ export const init = (options = {}) => {
         }
         el.dataset.dblabMounted = '1';
         const cfg = readConfig(el);
-        // Engine "mysql": the exercise runs on the CodeLab runner (MariaDB), not in the browser.
-        const mounted = cfg.engine === 'mysql' ? mountServerWorkspace(el, cfg, Number(options.contextid) || 0)
-            : mountWorkspace(el, cfg, sqljsBase);
+        // Engine "er": the editor of a conceptual model (Chen), no database. Engine "mysql": the exercise runs on the
+        // CodeLab runner (MariaDB), not in the browser.
+        let mounted;
+        if (cfg.engine === 'er') {
+            mounted = mountErEditor(el, cfg);
+        } else if (cfg.engine === 'mysql') {
+            mounted = mountServerWorkspace(el, cfg, Number(options.contextid) || 0);
+        } else {
+            mounted = mountWorkspace(el, cfg, sqljsBase);
+        }
         mounted.catch(Notification.exception);
     });
 };
