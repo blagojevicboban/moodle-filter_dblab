@@ -692,6 +692,7 @@ html.dblab-noscroll body {
 .dblab-workspace[data-labtheme="hc-black"] {
     background-color: #fff;
     filter: invert(1) hue-rotate(180deg) contrast(1.5);
+}
 
 .dblab-ce-canvas {
     min-height: 360px;
