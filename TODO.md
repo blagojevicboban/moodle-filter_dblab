@@ -8,7 +8,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.3.0 (SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
+Stanje: `filter_dblab` 1.4.0 (pregled odeljenja, Prati nastavnika i Vrati original za SQLite, MariaDB i ER; SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
 konceptualni ER editor u Čenovoj notaciji sa prevođenjem u tabele, Query Stepper, plan upita, druga sesija, rezervne
 kopije, relaciona algebra, normalizacija, ORM pogled, jedinični testovi baze, 6 skupova podataka, 49 preseta grupisanih
 po BP II/III), `tiny_dblab` 1.2.0 (izbor okruženja `sqlite` / `mysql` / `er` i grupisani preseti), `qtype_dblab` 1.2.0
