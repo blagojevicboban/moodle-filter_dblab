@@ -602,12 +602,79 @@ PRESETS.push(
         generalizations: [{id: 'g1', parent: 'o', children: ['n', 'u'], disjoint: true, total: true}]}),
 );
 
+// A guided project in four phases (ER, relational model, physical model, queries) over one business: the library.
+PRESETS.push(
+    {...erPreset('projekat_biblioteka_er', 'biblioteka', '46. Projekat Biblioteka, 1. faza: ER model',
+        'Projekat u cetiri faze: ER model, relacioni model, fizicki model, upiti. Biblioteka ima autore (ime, drzava), knjige '
+        + '(naslov, godina, zanr, dostupno), clanove (ime, jedinstven email, datum upisa) i pozajmice. Knjiga ima jednog autora, '
+        + 'autor moze imati vise knjiga; clan pozajmljuje vise knjiga, a knjiga se pozajmljuje vise puta (datum pozajmice i '
+        + 'vracanja pripadaju vezi). Nacrtaj ER model.',
+        {entities: [
+            {id: 'a', name: 'Autor', attributes: [at('id', {key: true, type: 'INTEGER'}), at('ime'), at('drzava')]},
+            {id: 'k', name: 'Knjiga', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naslov'),
+                at('godina', {type: 'INTEGER'}), at('zanr'), at('dostupno', {type: 'INTEGER'})]},
+            {id: 'c', name: 'Clan', attributes: [at('id', {key: true, type: 'INTEGER'}), at('ime'), at('email'),
+                at('datum_upisa', {type: 'DATE'})]}],
+        relationships: [
+            {id: 'r1', name: 'napisao', ends: [{entity: 'k', card: 'N', total: true}, {entity: 'a', card: '1'}], attributes: []},
+            {id: 'r2', name: 'pozajmljuje', ends: [{entity: 'c', card: 'N'}, {entity: 'k', card: 'N'}],
+                attributes: [at('datum_pozajmice', {type: 'DATE'}), at('datum_vracanja', {type: 'DATE'})]}]}), group: 'bp3'},
+    {
+        id: 'projekat_biblioteka_relacioni',
+        dataset: 'biblioteka',
+        title: '47. Projekat Biblioteka, 2. faza: relacioni model',
+        manual: true,
+        group: 'bp3',
+        sql: `-- Prevedi ER model u relacioni model do 3NF: napisi seme relacija, primarne i strane kljuceve.
+-- Pomoc: veza 1:N daje strani kljuc na strani N; veza M:N daje posebnu tabelu sa atributima veze.
+-- autori(id, ime, drzava)
+-- knjige(id, naslov, godina, zanr, dostupno, autor_id -> autori)
+-- clanovi(id, ime, email, datum_upisa)
+-- pozajmice(...)  -- dopuni: kljuc i strani kljucevi
+-- Proveri model u ER editoru (dugme "Prevedi u tabele") i uporedi sa tabelama baze ispod.
+SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;`,
+    },
+    {
+        id: 'projekat_biblioteka_fizicki',
+        dataset: 'biblioteka',
+        title: '48. Projekat Biblioteka, 3. faza: fizicki model',
+        manual: true,
+        group: 'bp3',
+        sql: `-- Fizicki model: dopuni semu ogranicenjima i indeksima na kopiji tabele.
+CREATE TABLE knjige2 (
+    id INTEGER PRIMARY KEY,
+    naslov TEXT NOT NULL,
+    autor_id INTEGER NOT NULL REFERENCES autori(id),
+    godina INTEGER NOT NULL CHECK (godina > 0),
+    zanr TEXT NOT NULL,
+    dostupno INTEGER NOT NULL DEFAULT 1 CHECK (dostupno >= 0)
+);
+-- Dodaj indeks po kojem se knjige najcesce traze (naslov) i pogled sa dostupnim knjigama.
+-- CREATE INDEX ...
+-- CREATE VIEW ...
+SELECT name, type FROM sqlite_master WHERE name LIKE 'knjige2%';`,
+    },
+    {
+        id: 'projekat_biblioteka_upiti',
+        dataset: 'biblioteka',
+        title: '49. Projekat Biblioteka, 4. faza: upiti',
+        group: 'bp3',
+        sql: `-- Odgovori upitima na pitanja biblioteke (dopuni i proveri svaki):
+-- a) knjige koje clan 1 trenutno ima kod sebe (nije vratio)
+SELECT k.naslov FROM pozajmice p JOIN knjige k ON k.id = p.knjiga_id WHERE p.clan_id = 1 AND p.datum_vracanja IS NULL;
+-- b) autori sa vise od jedne knjige
+SELECT a.ime, COUNT(*) AS knjiga FROM autori a JOIN knjige k ON k.autor_id = a.id GROUP BY a.id, a.ime HAVING COUNT(*) > 1;
+-- c) clanovi koji nikad nisu pozajmili knjigu
+SELECT ime FROM clanovi WHERE id NOT IN (SELECT clan_id FROM pozajmice);`,
+    },
+);
+
 // The topics of the curriculum (Baze podataka II and III, plan of 2024) that a preset belongs to; 'bp3' is the default.
 const BP2 = new Set(['skola_select_where', 'skola_like_between', 'filmovi_top_rated', 'skola_ddl_create', 'prodavnica_distinct',
     'skola_case_when', 'prodavnica_alter_table', 'skola_normalization_3nf', 'ra_basics', 'ra_join', 'fd_closure',
     'normalize_to_3nf', 'bolnica_dates']);
 PRESETS.forEach((preset) => {
-    preset.group = preset.language === 'er' || BP2.has(preset.id) ? 'bp2' : 'bp3';
+    preset.group = preset.group || (preset.language === 'er' || BP2.has(preset.id) ? 'bp2' : 'bp3');
 });
 
 /** Groups of presets, in the order they are listed. */
