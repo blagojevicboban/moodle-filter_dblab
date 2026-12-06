@@ -236,7 +236,8 @@ export const mountErEditor = async(el, cfg = {}, onChange = null) => {
     const importing = readonly ? [] : [button(s.ce_importjson, () => importInput.click())];
     const toolbar = h('div', {className: 'd-flex flex-wrap gap-1 mb-2', role: 'toolbar'}, ...editing,
         button(s.ce_translate, showTranslation, 'success'), button(s.ce_exportsvg, exportSvg), button(s.ce_exportpng, exportPng),
-        button(s.ce_exportjson, () => downloadFile('er-model.json', JSON.stringify(model, null, 2), 'application/json')), ...importing);
+        button(s.ce_exportjson, () => downloadFile('er-model.json', JSON.stringify(model, null, 2), 'application/json')),
+        ...importing);
     importInput.addEventListener('change', async() => {
         const imported = importInput.files[0] ? parseModel(await importInput.files[0].text()) : null;
         importInput.value = '';
