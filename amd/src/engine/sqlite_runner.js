@@ -189,6 +189,14 @@ const wrapDatabase = (SQL, db) => {
             return wrapDatabase(SQL, second);
         },
         /**
+         * An independent copy of the database as it is now (committed data only).
+         *
+         * @returns {Object} Database handle wrapper
+         */
+        copy() {
+            return openDatabase(SQL, db.export());
+        },
+        /**
          * Return the SQLite engine version string.
          *
          * @returns {string}
