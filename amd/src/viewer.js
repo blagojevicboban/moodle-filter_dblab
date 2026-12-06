@@ -23,6 +23,7 @@
 
 import Notification from 'core/notification';
 import {mountWorkspace} from './ui/workspace';
+import {mountServerWorkspace} from './ui/server_workspace';
 
 /**
  * Parse the JSON configuration attached to a DBLab container.
@@ -44,6 +45,7 @@ const readConfig = (el) => {
  *
  * @param {Object} [options={}] Configuration passed from PHP filter
  * @param {string} [options.sqljsBase] Base URL for sql.js WASM files
+ * @param {number} [options.contextid] Context of the page, for the exercises that run on the CodeLab runner
  */
 export const init = (options = {}) => {
     const sqljsBase = options.sqljsBase || `${window.M?.cfg?.wwwroot || ''}/filter/dblab/thirdparty/sqljs`;
@@ -53,6 +55,10 @@ export const init = (options = {}) => {
             return;
         }
         el.dataset.dblabMounted = '1';
-        mountWorkspace(el, readConfig(el), sqljsBase).catch(Notification.exception);
+        const cfg = readConfig(el);
+        // Engine "mysql": the exercise runs on the CodeLab runner (MariaDB), not in the browser.
+        const mounted = cfg.engine === 'mysql' ? mountServerWorkspace(el, cfg, Number(options.contextid) || 0)
+            : mountWorkspace(el, cfg, sqljsBase);
+        mounted.catch(Notification.exception);
     });
 };

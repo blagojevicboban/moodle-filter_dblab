@@ -60,6 +60,15 @@ The editor has a language switch beside the presets.
 The embed configuration takes `language` (`sql`, `ra` or `fd`), `ui.allowAlgebra`, `ui.allowNormalization` and
 `ui.allowLanguages` (`false` keeps the editor in its language).
 
+## MariaDB on the CodeLab runner
+
+An exercise with `"engine": "mysql"` in its configuration runs on the CodeLab runner instead of in the browser, so the
+stored routines, cursors, handlers and `CALL` of MariaDB work. It needs the plugin `tiny_codelab` (its web service
+`tiny_codelab_run`), a runner with SQL set up, and the capability `tiny/codelab:run`. Without them the exercise shows a
+message. `setupSql` (MariaDB dialect) prepares the database before each run; the student's code follows it. A result
+with one table is shown as a grid, anything else as the text of the client. This first step has no schema tree, ER
+diagram, plan or second session (those stay SQLite-only); practice accounts and the checks come next.
+
 ## Requirements
 
 - Moodle 4.5 to 5.3, PHP 8.2+
