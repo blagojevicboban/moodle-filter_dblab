@@ -8,6 +8,8 @@ All notable changes to `filter_dblab` are documented in this file.
 - Engine `mysql`: the exercise runs on the CodeLab runner (MariaDB), with practice accounts and `{grant}`/`{revoke}` steps, through the CodeLab editor plugin.
 - Conceptual ER model (`er-v1`) with the Chen editor, translation to tables (1:N, 1:1, M:N, weak entities, generalization) and export to SVG, PNG and JSON.
 - Presets 40-49: ER tasks and a guided project in four phases; presets are grouped by Baze podataka II and III.
+- ORM view: the schema as C# classes in EF Core style, and a query builder showing LINQ next to SQL, with the N+1 case.
+- Database unit tests: `-- test:` blocks run on a fresh copy of the data, with passed or failed and the reason.
 
 ## [1.2.0] - 2026-12-06
 
