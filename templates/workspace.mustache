@@ -35,7 +35,7 @@
     * allowAlgebra - Whether the relational algebra editor is offered
     * allowFromSql - Whether SQL can be written as an expression
     * datasets - Array of {id, label, selected}
-    * presets - Array of {id, label}
+    * presetGroups - Array of {label, presets: [{id, label}]}
 
     Example context (json):
     {
@@ -54,7 +54,7 @@
         "allowAlgebra": true,
         "allowFromSql": true,
         "datasets": [{"id": "skola", "label": "School", "selected": true}],
-        "presets": [{"id": "skola_select_where", "label": "01. SELECT & WHERE"}]
+        "presetGroups": [{"label": "Databases II", "presets": [{"id": "skola_select_where", "label": "01. SELECT & WHERE"}]}]
     }
 }}
 <div class="dblab-workspace card my-2" id="{{id}}">
@@ -73,9 +73,13 @@
             <label class="visually-hidden" for="{{id}}-preset">{{#str}}presetselect, filter_dblab{{/str}}</label>
             <select id="{{id}}-preset" class="form-select form-select-sm dblab-select" data-region="preset-select">
                 <option value="">{{#str}}presetselect, filter_dblab{{/str}}</option>
-                {{#presets}}
-                <option value="{{id}}">{{label}}</option>
-                {{/presets}}
+                {{#presetGroups}}
+                <optgroup label="{{label}}">
+                    {{#presets}}
+                    <option value="{{id}}">{{label}}</option>
+                    {{/presets}}
+                </optgroup>
+                {{/presetGroups}}
             </select>
             {{#showLanguages}}
             <label class="visually-hidden" for="{{id}}-lang">{{#str}}language, filter_dblab{{/str}}</label>

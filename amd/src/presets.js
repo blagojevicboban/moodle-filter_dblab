@@ -602,6 +602,17 @@ PRESETS.push(
         generalizations: [{id: 'g1', parent: 'o', children: ['n', 'u'], disjoint: true, total: true}]}),
 );
 
+// The topics of the curriculum (Baze podataka II and III, plan of 2024) that a preset belongs to; 'bp3' is the default.
+const BP2 = new Set(['skola_select_where', 'skola_like_between', 'filmovi_top_rated', 'skola_ddl_create', 'prodavnica_distinct',
+    'skola_case_when', 'prodavnica_alter_table', 'skola_normalization_3nf', 'ra_basics', 'ra_join', 'fd_closure',
+    'normalize_to_3nf', 'bolnica_dates']);
+PRESETS.forEach((preset) => {
+    preset.group = preset.language === 'er' || BP2.has(preset.id) ? 'bp2' : 'bp3';
+});
+
+/** Groups of presets, in the order they are listed. */
+export const PRESET_GROUPS = ['bp2', 'bp3'];
+
 /**
  * Find a preset by its identifier.
  *
