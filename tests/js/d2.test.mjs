@@ -26,7 +26,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const {buildRequest, interpretAnswer, parseBatch, MAX_PROGRAM} =
+const {buildRequest, interpretAnswer, parseResultSets, MAX_PROGRAM} =
     await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/server_run.js')).href);
 
 test('the setup goes in front of the code of the student', () => {
@@ -48,10 +48,13 @@ test('answers of the web service', () => {
     assert.equal(interpretAnswer(null).kind, 'error');
 });
 
-test('the output of the client is a table only when its lines have the same cells', () => {
-    assert.deepEqual(parseBatch('id\tname\n1\tAna\n2\tNULL\n'), {columns: ['id', 'name'], values: [['1', 'Ana'], ['2', null]]});
-    assert.deepEqual(parseBatch('a\tb\n1\\t2\tx\\ny\n').values, [['1\t2', 'x\ny']]);
-    // Two result sets one after another: left as text.
-    assert.equal(parseBatch('a\n1\nb\tc\n2\t3\n'), null);
-    assert.equal(parseBatch(''), null);
+test('the output of the client is read as bordered tables', () => {
+    const one = '+----+------+\n| id | name |\n+----+------+\n|  1 | Ana  |\n|  2 | NULL |\n+----+------+\n';
+    assert.deepEqual(parseResultSets(one), [{columns: ['id', 'name'], values: [['1', 'Ana'], ['2', null]]}]);
+    const two = '+---+\n| a |\n+---+\n| 1 |\n+---+\n+---+\n| b |\n+---+\n| 2 |\n+---+\n';
+    assert.deepEqual(parseResultSets(two).map((set) => set.columns[0]), ['a', 'b']);
+    // Not a table: text, or a table cut in the middle.
+    assert.equal(parseResultSets('ERROR 1146 (42S02): Table does not exist'), null);
+    assert.equal(parseResultSets('+---+\n| a |\n+---+\n| 1 |\n'), null);
+    assert.equal(parseResultSets(''), null);
 });

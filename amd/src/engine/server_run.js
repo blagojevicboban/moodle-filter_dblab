@@ -69,23 +69,43 @@ export const interpretAnswer = (answer) => {
 };
 
 /**
- * The output of the client in batch mode (tab separated, one header line) as one table.
+ * The output of the client (the runner prints every result set as a bordered table) as result sets.
  *
- * Several result sets are printed one after another without a separator, so only an output with the same number of
- * cells in every line is a table; anything else is left as text (null).
+ * Anything else, such as the text of a failed run, is not read and gives null.
  *
  * @param {string} text Output of the client
- * @returns {?{columns: string[], values: Array<Array<?string>>}}
+ * @returns {?Array<{columns: string[], values: Array<Array<?string>>}>}
  */
-export const parseBatch = (text) => {
-    const lines = String(text || '').replace(/\r?\n$/, '').split(/\r?\n/);
-    if (lines.length < 1 || lines[0] === '') {
-        return null;
+export const parseResultSets = (text) => {
+    const lines = String(text || '').split(/\r?\n/);
+    while (lines.length && lines[lines.length - 1] === '') {
+        lines.pop();
     }
-    const rows = lines.map((line) => line.split('\t'));
-    if (rows.some((row) => row.length !== rows[0].length)) {
-        return null;
+    const isBorder = (line) => /^\+[-+]+\+$/.test(line);
+    const isRow = (line) => /^\|.*\|$/.test(line);
+    const cells = (line) => line.slice(1, -1).split('|').map((cell) => cell.trim());
+    const sets = [];
+    let i = 0;
+    while (i < lines.length) {
+        if (!isBorder(lines[i]) || !isRow(lines[i + 1] ?? '') || !isBorder(lines[i + 2] ?? '')) {
+            return null;
+        }
+        const columns = cells(lines[i + 1]);
+        const values = [];
+        i += 3;
+        while (i < lines.length && isRow(lines[i])) {
+            const row = cells(lines[i]);
+            if (row.length !== columns.length) {
+                return null;
+            }
+            values.push(row.map((cell) => cell === 'NULL' ? null : cell));
+            i++;
+        }
+        if (!isBorder(lines[i] ?? '')) {
+            return null;
+        }
+        i++;
+        sets.push({columns, values});
     }
-    const unescape = (cell) => cell === 'NULL' ? null : cell.replace(/\\([\\tn])/g, (m, c) => ({t: '\t', n: '\n'}[c] || '\\'));
-    return {columns: rows[0], values: rows.slice(1).map((row) => row.map(unescape))};
+    return sets.length ? sets : null;
 };

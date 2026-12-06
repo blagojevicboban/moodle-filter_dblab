@@ -23,7 +23,7 @@
 
 import Ajax from 'core/ajax';
 import {get_strings as getStrings} from 'core/str';
-import {buildRequest, interpretAnswer, parseBatch} from '../engine/server_run';
+import {buildRequest, interpretAnswer, parseResultSets} from '../engine/server_run';
 import {renderResultGrid, renderError} from './result_grid';
 
 const KEYS = ['mysqleditor', 'mysqlrun', 'mysqlrunning', 'mysqlbusy', 'mysqlnolanguage', 'mysqlnotconfigured',
@@ -98,13 +98,12 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
         } else if (text.trim() === '') {
             message(strings.queryok, 'success');
         } else {
-            const table = parseBatch(text);
-            if (table) {
-                const truncated = table.values.length > maxRows;
-                renderResultGrid(output, [{columns: table.columns, values: table.values.slice(0, maxRows), truncated}],
-                    elapsed, strings);
+            const sets = parseResultSets(text);
+            if (sets) {
+                renderResultGrid(output, sets.map((set) => ({columns: set.columns, truncated: set.values.length > maxRows,
+                    values: set.values.slice(0, maxRows)})), elapsed, strings);
             } else {
-                // Several result sets, or text which is not a table: as the client printed it.
+                // Text which is not a table: as the client printed it.
                 const pre = document.createElement('pre');
                 pre.className = 'dblab-server-output border rounded p-2 mb-0';
                 pre.textContent = text;
