@@ -27,7 +27,7 @@
     * showSchemaTree - Whether the left schema panel is visible
     * showErDiagram - Whether the ER diagram toggle button is visible
     * allowStepper - Whether the Step button is visible
-    * allowPlan - Whether the query plan button is visible
+    * allowPlan - Whether the query plan, ORM view and database tests buttons are visible
     * allowSessions - Whether a second session can be opened
     * allowBackup - Whether the database can be exported and imported
     * showLanguages - Whether the editor language can be chosen
@@ -101,6 +101,7 @@
             {{#allowPlan}}
             <button type="button" class="btn btn-outline-primary" data-only="sql" data-action="plan">{{#str}}planquery, filter_dblab{{/str}}</button>
             <button type="button" class="btn btn-outline-primary" data-only="sql" data-action="orm">{{#str}}ormview, filter_dblab{{/str}}</button>
+            <button type="button" class="btn btn-outline-primary" data-only="sql" data-action="dbtests">{{#str}}dbtests, filter_dblab{{/str}}</button>
             {{/allowPlan}}
             {{#allowSessions}}
             <button type="button" class="btn btn-outline-secondary" data-only="sql" data-action="toggle-sessions" aria-pressed="false">{{#str}}secondsession, filter_dblab{{/str}}</button>

@@ -35,6 +35,8 @@ import {PRESETS, PRESET_GROUPS, getPreset} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {renderPlans} from './plan_view';
 import {renderOrm} from './orm_view';
+import {renderTests} from './tests_view';
+import {parseTests, runTests} from '../engine/db_tests';
 import {renderAlgebra} from './algebra_view';
 import {renderAnalysis} from './normalize_view';
 import {downloadFile} from './download';
@@ -63,6 +65,8 @@ const loadStrings = async() => {
             'fdlossless', 'fdlost', 'fdno', 'fdnone', 'fdpartial', 'fdpreserved', 'fdtransitive', 'fdyes', 'fdyours',
             'fullscreen', 'importdone', 'importfailed', 'importtoolarge', 'indexes', 'lockedhint', 'notables',
             'theme_contrast', 'theme_dark', 'theme_light', 'toggletheme',
+            'dbtests', 'dbtestsnote', 'dbtestspass', 'dbtestsfail', 'dbtestserr_check', 'dbtestserr_empty',
+            'dbtestserr_rows', 'dbtestsreason_check', 'dbtestsreason_error', 'dbtestsreason_noerror', 'dbtestsreason_rows',
             'ormclasses', 'ormcolumn', 'ormdesc', 'ormerr_condition', 'ormerr_include', 'ormerr_order', 'ormerr_table',
             'ormerr_value', 'ormnplus', 'ormoperator', 'ormorder', 'ormquery', 'ormtable', 'ormvalue',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'plantemp',
@@ -298,6 +302,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const stepBtn = el.querySelector('[data-action="step"]');
     const resetBtn = el.querySelector('[data-action="reset"]');
     const planBtn = el.querySelector('[data-action="plan"]');
+    const testsBtn = el.querySelector('[data-action="dbtests"]');
     const ormBtn = el.querySelector('[data-action="orm"]');
     const sessionsBtn = el.querySelector('[data-action="toggle-sessions"]');
     const sessionBar = el.querySelector('[data-region="session-bar"]');
@@ -459,6 +464,15 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         syncTransactionUi();
     };
 
+    const showTests = () => {
+        if (!textarea || !output) {
+            return;
+        }
+        const {tests, error} = parseTests(textarea.value);
+        // Only the saved data is copied: an open transaction of the student is not part of the tests.
+        renderTests(output, error ? [] : runTests(() => connection().copy(), tests), error, strings);
+    };
+
     const showOrm = () => {
         if (output) {
             renderOrm(output, introspectDatabase(connection()), strings);
@@ -609,6 +623,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
 
     planBtn?.addEventListener('click', showPlan);
     ormBtn?.addEventListener('click', showOrm);
+    testsBtn?.addEventListener('click', showTests);
     sessionsBtn?.addEventListener('click', toggleSecondSession);
     sessionBar?.querySelectorAll('[data-session]').forEach((btn) => {
         btn.addEventListener('click', () => showSession(Number(btn.dataset.session)));
