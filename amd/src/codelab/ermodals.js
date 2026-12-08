@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-// Synced from tiny_codelab 65f85cd2bfd6 — do not edit directly; run devtools/sync-dblab-vendor.sh.
+// Synced from tiny_codelab 7709f04cb4ba — do not edit directly; run devtools/sync-dblab-vendor.sh.
 
 /**
  * Mustache-backed modal dialogs for editing ER diagram tables, relationships and sample INSERT rows.
