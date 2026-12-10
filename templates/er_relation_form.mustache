@@ -66,29 +66,29 @@
         <div class="col-md-4">
             <label for="{{uniqid}}-card" class="form-label">{{#str}}ercardinality, filter_dblab{{/str}}</label>
             <select id="{{uniqid}}-card" class="form-select" data-region="cardinality">
-                <option value="1:N" selected>1 : N</option>
-                <option value="1:1">1 : 1 (UNIQUE)</option>
-                <option value="N:M">N : M</option>
+                <option value="1:N" selected>{{#str}}ercard1n, filter_dblab{{/str}}</option>
+                <option value="1:1">{{#str}}ercard11, filter_dblab{{/str}}</option>
+                <option value="N:M">{{#str}}ercardnm, filter_dblab{{/str}}</option>
             </select>
         </div>
         <div class="col-md-4">
-            <label for="{{uniqid}}-ondelete" class="form-label">ON DELETE</label>
+            <label for="{{uniqid}}-ondelete" class="form-label">{{#str}}erondelete, filter_dblab{{/str}}</label>
             <select id="{{uniqid}}-ondelete" class="form-select" data-region="on-delete">
                 <option value="">--</option>
-                <option value="CASCADE">CASCADE</option>
-                <option value="SET NULL">SET NULL</option>
-                <option value="RESTRICT">RESTRICT</option>
-                <option value="NO ACTION">NO ACTION</option>
+                <option value="CASCADE">{{#str}}erfkcascade, filter_dblab{{/str}}</option>
+                <option value="SET NULL">{{#str}}erfksetnull, filter_dblab{{/str}}</option>
+                <option value="RESTRICT">{{#str}}erfkrestrict, filter_dblab{{/str}}</option>
+                <option value="NO ACTION">{{#str}}erfknoaction, filter_dblab{{/str}}</option>
             </select>
         </div>
         <div class="col-md-4">
-            <label for="{{uniqid}}-onupdate" class="form-label">ON UPDATE</label>
+            <label for="{{uniqid}}-onupdate" class="form-label">{{#str}}eronupdate, filter_dblab{{/str}}</label>
             <select id="{{uniqid}}-onupdate" class="form-select" data-region="on-update">
                 <option value="">--</option>
-                <option value="CASCADE">CASCADE</option>
-                <option value="SET NULL">SET NULL</option>
-                <option value="RESTRICT">RESTRICT</option>
-                <option value="NO ACTION">NO ACTION</option>
+                <option value="CASCADE">{{#str}}erfkcascade, filter_dblab{{/str}}</option>
+                <option value="SET NULL">{{#str}}erfksetnull, filter_dblab{{/str}}</option>
+                <option value="RESTRICT">{{#str}}erfkrestrict, filter_dblab{{/str}}</option>
+                <option value="NO ACTION">{{#str}}erfknoaction, filter_dblab{{/str}}</option>
             </select>
         </div>
     </div>

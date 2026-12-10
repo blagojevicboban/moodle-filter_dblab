@@ -31,7 +31,7 @@ import {evaluate, fromSql} from '../engine/relalg';
 import {parseProblem} from '../engine/normalize';
 import {dumpSql, isSqliteFile, MAX_IMPORT_BYTES} from '../engine/backup';
 import {getDataset, listDatasets} from '../datasets';
-import {PRESETS, PRESET_GROUPS, getPreset} from '../presets';
+import {PRESETS, PRESET_GROUPS, getPreset, presetStringKeys, presetTitleKey} from '../presets';
 import {renderError, renderResultGrid} from './result_grid';
 import {renderPlans} from './plan_view';
 import {renderOrm} from './orm_view';
@@ -75,6 +75,7 @@ const loadStrings = async() => {
             'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
             'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor',
             'stepempty', 'stepsql', 'toolbar', 'transactionopen', 'triggers', 'truncated', 'views',
+            ...presetStringKeys(),
         ];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
         cachedStrings = {};
@@ -264,7 +265,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     }));
     const presetOptions = PRESETS.filter((p) => languages.includes(p.language || 'sql')).map((p) => ({
         id: p.id,
-        label: p.title,
+        label: strings[presetTitleKey(p.id)],
     }));
 
     const presetGroups = PRESET_GROUPS.map((group) => ({

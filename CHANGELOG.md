@@ -2,6 +2,12 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.4.2] - 2026-12-10
+
+### Fixed
+- Loading sql.js no longer logs an uncaught requirejs error on every page with a DBLab block: the library is loaded as a named AMD module through requirejs (reviewer issue: Mismatched anonymous define).
+- Hard-coded texts moved to the language files (en, sr_lt, sr_cr): the titles of the 49 presets, the tasks of the ER presets, the ON DELETE and ON UPDATE options and the column flags of the ER dialogs, and the names of the relational algebra operator buttons (reviewer issue: hard-coded language strings).
+
 ## [1.4.1] - 2026-12-09
 
 ### Changed

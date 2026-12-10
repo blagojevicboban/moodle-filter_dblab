@@ -30,6 +30,10 @@ let scriptLoadPromise = null;
 /**
  * Load the bundled sql-wasm.js UMD script once per page.
  *
+ * The file ends with an anonymous define() when an AMD loader exists. Moodle's requirejs rejects an anonymous define
+ * that comes from a plain script tag ("Mismatched anonymous define() module"), so the library is loaded as a named
+ * AMD module through requirejs instead. Without a loader (tests, plain pages) a script tag is used.
+ *
  * @param {string} scriptUrl URL to sql-wasm.js
  * @returns {Promise<Function>} initSqlJs factory function
  */
@@ -39,6 +43,21 @@ const loadSqlJsScript = (scriptUrl) => {
     }
     if (!scriptLoadPromise) {
         scriptLoadPromise = new Promise((resolve, reject) => {
+            const loader = window.requirejs;
+            if (loader && loader.config && typeof loader.config === 'function') {
+                const name = 'filter_dblab/sqljs';
+                loader.config({paths: {[name]: scriptUrl.replace(/\.js$/, '')}});
+                loader([name], (initSqlJs) => {
+                    if (typeof initSqlJs === 'function') {
+                        resolve(initSqlJs);
+                    } else if (typeof window.initSqlJs === 'function') {
+                        resolve(window.initSqlJs);
+                    } else {
+                        reject(new Error('initSqlJs not found after loading sql-wasm.js'));
+                    }
+                }, reject);
+                return;
+            }
             const script = document.createElement('script');
             script.src = scriptUrl;
             script.async = true;

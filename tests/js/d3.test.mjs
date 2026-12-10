@@ -203,7 +203,20 @@ test('the ER presets are models which can be translated, and no SQL workspace of
             const result = translate(preset.model, {generalization});
             openDatabase(SQL, result.sql);
         }
-        assert.ok(preset.task.length > 40);
+        assert.equal(preset.task, undefined, 'the text of a task is in the language files');
     }
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
+});
+
+test('every preset has a title, and every ER preset a task, in the three language files', async() => {
+    const {presetStringKeys} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets.js')).href);
+    const fs = await import('node:fs');
+    for (const lang of ['en', 'sr_lt', 'sr_cr']) {
+        const php = fs.readFileSync(path.join(repoRoot, 'lang', lang, 'filter_dblab.php'), 'utf8');
+        for (const key of presetStringKeys()) {
+            const m = php.match(new RegExp(String.raw`\$string\['${key}'\] = '((?:[^'\\]|\\.)*)';`));
+            assert.ok(m && m[1].length > 8, `${lang}: ${key}`);
+        }
+    }
+    assert.equal(presetStringKeys().length, PRESETS.length + 7);
 });

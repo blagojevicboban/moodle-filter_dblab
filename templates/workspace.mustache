@@ -150,22 +150,22 @@
             {{#allowAlgebra}}
             <div class="d-none" data-only="ra">
                 <div class="d-flex flex-wrap align-items-center gap-1 mb-2" role="group" aria-label="{{#str}}raoperators, filter_dblab{{/str}}">
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="σ[]">σ</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="π[]">π</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="ρ[]">ρ</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈ ">⋈</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈[]">⋈θ</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" × ">×</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∪ ">∪</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∩ ">∩</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" − ">−</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ÷ ">÷</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∧ ">∧</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∨ ">∨</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="¬ ">¬</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≠ ">≠</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≤ ">≤</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≥ ">≥</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="σ[]" title="{{#str}}raop_selection, filter_dblab{{/str}}" aria-label="{{#str}}raop_selection, filter_dblab{{/str}}">σ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="π[]" title="{{#str}}raop_projection, filter_dblab{{/str}}" aria-label="{{#str}}raop_projection, filter_dblab{{/str}}">π</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="ρ[]" title="{{#str}}raop_rename, filter_dblab{{/str}}" aria-label="{{#str}}raop_rename, filter_dblab{{/str}}">ρ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈ " title="{{#str}}raop_join, filter_dblab{{/str}}" aria-label="{{#str}}raop_join, filter_dblab{{/str}}">⋈</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ⋈[]" title="{{#str}}raop_thetajoin, filter_dblab{{/str}}" aria-label="{{#str}}raop_thetajoin, filter_dblab{{/str}}">⋈θ</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" × " title="{{#str}}raop_product, filter_dblab{{/str}}" aria-label="{{#str}}raop_product, filter_dblab{{/str}}">×</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∪ " title="{{#str}}raop_union, filter_dblab{{/str}}" aria-label="{{#str}}raop_union, filter_dblab{{/str}}">∪</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∩ " title="{{#str}}raop_intersection, filter_dblab{{/str}}" aria-label="{{#str}}raop_intersection, filter_dblab{{/str}}">∩</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" − " title="{{#str}}raop_difference, filter_dblab{{/str}}" aria-label="{{#str}}raop_difference, filter_dblab{{/str}}">−</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ÷ " title="{{#str}}raop_division, filter_dblab{{/str}}" aria-label="{{#str}}raop_division, filter_dblab{{/str}}">÷</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∧ " title="{{#str}}raop_and, filter_dblab{{/str}}" aria-label="{{#str}}raop_and, filter_dblab{{/str}}">∧</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ∨ " title="{{#str}}raop_or, filter_dblab{{/str}}" aria-label="{{#str}}raop_or, filter_dblab{{/str}}">∨</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert="¬ " title="{{#str}}raop_not, filter_dblab{{/str}}" aria-label="{{#str}}raop_not, filter_dblab{{/str}}">¬</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≠ " title="{{#str}}raop_neq, filter_dblab{{/str}}" aria-label="{{#str}}raop_neq, filter_dblab{{/str}}">≠</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≤ " title="{{#str}}raop_leq, filter_dblab{{/str}}" aria-label="{{#str}}raop_leq, filter_dblab{{/str}}">≤</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm font-monospace" data-insert=" ≥ " title="{{#str}}raop_geq, filter_dblab{{/str}}" aria-label="{{#str}}raop_geq, filter_dblab{{/str}}">≥</button>
                     {{#allowFromSql}}
                     <button type="button" class="btn btn-outline-primary btn-sm ms-2" data-action="from-sql">{{#str}}fromsql, filter_dblab{{/str}}</button>
                     {{/allowFromSql}}

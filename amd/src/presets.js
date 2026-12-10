@@ -25,7 +25,6 @@ export const PRESETS = [
     {
         id: 'skola_select_where',
         dataset: 'skola',
-        title: '01. SELECT, WHERE & ORDER BY (Odlicni ucenici)',
         sql: `-- Prikazi ime, prezime i prosek ucenika sa prosekom >= 4.50, opadajuce
 SELECT ime, prezime, prosek
 FROM ucenici
@@ -35,7 +34,6 @@ ORDER BY prosek DESC;`,
     {
         id: 'skola_like_between',
         dataset: 'skola',
-        title: '02. LIKE, BETWEEN & IN',
         sql: `-- Ucenici cije prezime zavrsava na 'vic' i rodjeni su 2008-2009
 SELECT ime, prezime, godiste, prosek
 FROM ucenici
@@ -45,7 +43,6 @@ WHERE prezime LIKE '%vic'
     {
         id: 'skola_aggregates',
         dataset: 'skola',
-        title: '03. Agregatne funkcije (COUNT, AVG, MIN, MAX)',
         sql: `-- Statistika proseka svih ucenika
 SELECT
     COUNT(*) AS broj_ucenika,
@@ -57,7 +54,6 @@ FROM ucenici;`,
     {
         id: 'skola_group_having',
         dataset: 'skola',
-        title: '04. GROUP BY & HAVING (Prosek po odeljenju)',
         sql: `-- Odeljenja sa prosecnom ocenom ucenika iznad 4.30
 SELECT o.naziv AS odeljenje, COUNT(u.id) AS broj, ROUND(AVG(u.prosek), 2) AS prosek
 FROM odeljenja o
@@ -69,7 +65,6 @@ ORDER BY prosek DESC;`,
     {
         id: 'skola_multi_join',
         dataset: 'skola',
-        title: '05. Visestruki JOIN (Ocene ucenika po predmetima)',
         sql: `-- Prikazi ucenika, predmet i ocenu
 SELECT u.ime || ' ' || u.prezime AS ucenik, p.naziv AS predmet, o.ocena, o.datum
 FROM ocene o
@@ -80,7 +75,6 @@ ORDER BY u.prezime, p.naziv;`,
     {
         id: 'biblioteka_left_join',
         dataset: 'biblioteka',
-        title: '06. LEFT JOIN & IS NULL (Aktivne pozajmice)',
         sql: `-- Sve knjige i aktivne (nevraecene) pozajmice
 SELECT k.naslov, a.ime AS autor, c.ime AS clan, p.datum_pozajmice
 FROM knjige k
@@ -92,7 +86,6 @@ ORDER BY k.naslov;`,
     {
         id: 'prodavnica_revenue',
         dataset: 'prodavnica',
-        title: '07. Racunanje vrednosti porudzbina (SUM + JOIN)',
         sql: `-- Ukupna potrosnja po kupcu
 SELECT k.ime, k.grad, SUM(s.kolicina * s.cena_po_komadu) AS ukupno_rsd
 FROM kupci k
@@ -104,7 +97,6 @@ ORDER BY ukupno_rsd DESC;`,
     {
         id: 'kompanija_self_join',
         dataset: 'kompanija',
-        title: '08. Self-JOIN (Zaposleni i njihovi menadzeri)',
         sql: `-- Svaki zaposleni sa imenom svog nadredjenog
 SELECT z.ime AS zaposleni, z.pozicija, COALESCE(m.ime, 'Nema') AS menadzer
 FROM zaposleni z
@@ -114,7 +106,6 @@ ORDER BY z.id;`,
     {
         id: 'kompanija_subquery',
         dataset: 'kompanija',
-        title: '09. Podupit (Plate iznad proseka kompanije)',
         sql: `-- Zaposleni sa platom vecom od prosecne plate
 SELECT ime, pozicija, plata
 FROM zaposleni
@@ -124,7 +115,6 @@ ORDER BY plata DESC;`,
     {
         id: 'filmovi_top_rated',
         dataset: 'filmovi',
-        title: '10. Filtriranje i sortiranje filmova (LIMIT)',
         sql: `-- Top 3 najbolje ocenjena filma
 SELECT f.naslov, f.godina, f.ocena, r.ime AS reditelj
 FROM filmovi f
@@ -135,7 +125,6 @@ LIMIT 3;`,
     {
         id: 'bolnica_union',
         dataset: 'bolnica',
-        title: '11. UNION (Lista lekara i pacijenata)',
         sql: `-- Jedinstvena lista osoba u bolnici sa ulogom
 SELECT ime, 'Lekar' AS uloga FROM lekari
 UNION ALL
@@ -145,7 +134,6 @@ ORDER BY uloga, ime;`,
     {
         id: 'prodavnica_dml_insert',
         dataset: 'prodavnica',
-        title: '12. INSERT & UPDATE (Dodavanje proizvoda i popust)',
         sql: `-- Dodaj novi proizvod i primeni 10% popusta na periferije
 INSERT INTO proizvodi (naziv, kategorija, cena, zaliha)
 VALUES ('Web kamera HD', 'Periferije', 5400, 15);
@@ -159,7 +147,6 @@ SELECT * FROM proizvodi ORDER BY kategorija, naziv;`,
     {
         id: 'skola_dml_delete',
         dataset: 'skola',
-        title: '13. DELETE sa WHERE uslovom',
         sql: `-- Obrisi sve ocene manje od 4 i proveri preostale
 DELETE FROM ocene WHERE ocena < 4;
 SELECT COUNT(*) AS preostale_ocene FROM ocene;`,
@@ -167,7 +154,6 @@ SELECT COUNT(*) AS preostale_ocene FROM ocene;`,
     {
         id: 'skola_ddl_create',
         dataset: 'skola',
-        title: '14. CREATE TABLE sa PK, FK i CHECK',
         sql: `-- Napravi tabelu sekcije povezanu sa ucenicima
 CREATE TABLE sekcije (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -183,7 +169,6 @@ SELECT * FROM sekcije;`,
     {
         id: 'prodavnica_view',
         dataset: 'prodavnica',
-        title: '15. CREATE VIEW (Pregled prometa po kategorijama)',
         sql: `-- Kreiraj pogled za promet po kategoriji proizvoda
 CREATE VIEW v_promet_kategorija AS
 SELECT pr.kategorija, SUM(s.kolicina) AS prodato_kom, SUM(s.kolicina * s.cena_po_komadu) AS promet
@@ -196,7 +181,6 @@ SELECT * FROM v_promet_kategorija ORDER BY promet DESC;`,
     {
         id: 'skola_case_when',
         dataset: 'skola',
-        title: '16. CASE WHEN (Klasifikacija uspeha ucenika)',
         sql: `-- Dodeli opisni uspeh na osnovu proseka
 SELECT ime, prezime, prosek,
     CASE
@@ -210,7 +194,6 @@ ORDER BY prosek DESC;`,
     {
         id: 'prodavnica_distinct',
         dataset: 'prodavnica',
-        title: '17. DISTINCT & COUNT(DISTINCT) (Gradovi kupaca)',
         sql: `-- Jedinstveni gradovi kupaca i broj kupaca po gradu
 SELECT grad, COUNT(*) AS broj_kupaca
 FROM kupci
@@ -220,7 +203,6 @@ ORDER BY broj_kupaca DESC, grad;`,
     {
         id: 'kompanija_correlated',
         dataset: 'kompanija',
-        title: '18. Korelisani podupit (Najveca plata po sektoru)',
         sql: `-- Zaposleni sa najvecom platom u svom sektoru
 SELECT z.ime, s.naziv AS sektor, z.plata
 FROM zaposleni z
@@ -233,7 +215,6 @@ ORDER BY z.plata DESC;`,
     {
         id: 'prodavnica_not_exists',
         dataset: 'prodavnica',
-        title: '19. NOT EXISTS (Kupci bez porudzbina)',
         sql: `-- Pronadji kupce koji jos nisu napravili nijednu porudzbinu
 SELECT k.ime, k.grad, k.email
 FROM kupci k
@@ -244,7 +225,6 @@ WHERE NOT EXISTS (
     {
         id: 'skola_window_rank',
         dataset: 'skola',
-        title: '20. Window funkcija RANK() (Rang ucenika u odeljenju)',
         sql: `-- Rangiraj ucenike po proseku unutar svakog odeljenja
 SELECT o.naziv AS odeljenje, u.ime, u.prezime, u.prosek,
     RANK() OVER (PARTITION BY u.odeljenje_id ORDER BY u.prosek DESC) AS rang
@@ -255,7 +235,6 @@ ORDER BY o.naziv, rang;`,
     {
         id: 'kompanija_cte',
         dataset: 'kompanija',
-        title: '21. CTE (WITH) — Budzet projekata i plate po sektoru',
         sql: `-- Uporedi ukupan budzet projekata i zbir plata po sektoru
 WITH plate_po_sektoru AS (
     SELECT sektor_id, COUNT(*) AS broj_zaposlenih, SUM(plata) AS ukupne_plate
@@ -272,7 +251,6 @@ GROUP BY s.id, s.naziv, ps.broj_zaposlenih, ps.ukupne_plate;`,
     {
         id: 'bolnica_dates',
         dataset: 'bolnica',
-        title: '22. Datumski upiti — strftime (Pregledi po mesecu)',
         sql: `-- Broj pregleda i prihod po mesecu
 SELECT strftime('%Y-%m', datum) AS mesec, COUNT(*) AS broj_pregleda, SUM(cena) AS prihod
 FROM pregledi
@@ -282,7 +260,6 @@ ORDER BY mesec;`,
     {
         id: 'biblioteka_stats',
         dataset: 'biblioteka',
-        title: '23. Najpopularnije knjige (JOIN + GROUP BY + COUNT)',
         sql: `-- Broj pozajmica po knjizi (ukljucujuci knjige bez pozajmica)
 SELECT k.naslov, a.ime AS autor, COUNT(p.id) AS broj_pozajmica
 FROM knjige k
@@ -294,7 +271,6 @@ ORDER BY broj_pozajmica DESC, k.naslov;`,
     {
         id: 'prodavnica_alter_table',
         dataset: 'prodavnica',
-        title: '24. ALTER TABLE ADD COLUMN & UPDATE',
         sql: `-- Dodaj kolonu popust_pct i postavi 15% za kategoriju Monitori
 ALTER TABLE proizvodi ADD COLUMN popust_pct INTEGER NOT NULL DEFAULT 0;
 UPDATE proizvodi SET popust_pct = 15 WHERE kategorija = 'Monitori';
@@ -303,7 +279,6 @@ SELECT naziv, kategorija, cena, popust_pct FROM proizvodi;`,
     {
         id: 'skola_normalization_3nf',
         dataset: 'skola',
-        title: '25. Normalizacija (3NF) — Smerovi kao zasebna tabela',
         sql: `-- Izdvoji jedinstvene smerove u zasebnu tabelu (3NF demonstracija)
 CREATE TABLE smerovi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -318,7 +293,6 @@ SELECT * FROM smerovi;`,
     {
         id: 'prodavnica_indexes_plan',
         dataset: 'prodavnica',
-        title: '26. Indeksi i plan upita (EXPLAIN QUERY PLAN)',
         sql: `-- Klikni "Plan upita": isti upit pre i posle indeksa
 SELECT * FROM proizvodi WHERE kategorija = 'Periferije';
 
@@ -332,7 +306,6 @@ SELECT * FROM proizvodi WHERE cena > 5000;`,
     {
         id: 'prodavnica_trigger_audit',
         dataset: 'prodavnica',
-        title: '27. Okidac: dnevnik izmena cena (AFTER UPDATE)',
         sql: `-- Svaka promena cene upisuje se u dnevnik
 CREATE TABLE dnevnik_cena (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -355,7 +328,6 @@ SELECT * FROM dnevnik_cena;`,
     {
         id: 'prodavnica_trigger_integrity',
         dataset: 'prodavnica',
-        title: '28. Okidaci: kontrola zalihe pri narudzbi (RAISE)',
         sql: `-- Ne moze se naruciti vise nego sto ima: to CHECK ne moze da proveri
 CREATE TRIGGER trg_provera_zalihe BEFORE INSERT ON stavke
 WHEN NEW.kolicina > (SELECT zaliha FROM proizvodi WHERE id = NEW.proizvod_id)
@@ -378,7 +350,6 @@ SELECT id, naziv, zaliha FROM proizvodi WHERE id = 1;
     {
         id: 'skola_view_instead_of',
         dataset: 'skola',
-        title: '29. Azuriranje kroz pogled (INSTEAD OF okidac)',
         sql: `-- Pogled u SQLite-u se ne moze menjati bez INSTEAD OF okidaca
 CREATE VIEW v_ucenici AS
 SELECT id, ime, prezime, prosek FROM ucenici;
@@ -394,7 +365,6 @@ SELECT * FROM v_ucenici WHERE id = 1;`,
     {
         id: 'skola_transactions_bank',
         dataset: 'skola',
-        title: '30. Transakcije: prenos novca, SAVEPOINT i dve sesije',
         sql: `CREATE TABLE racuni (
     id INTEGER PRIMARY KEY,
     vlasnik TEXT NOT NULL,
@@ -424,7 +394,6 @@ SELECT * FROM racuni;
     {
         id: 'biblioteka_backup_restore',
         dataset: 'biblioteka',
-        title: '31. Rezervna kopija i oporavak baze',
         // The student takes the copy first, so choosing the preset does not run it.
         manual: true,
         sql: `-- 1. Otvori "Rezervna kopija" i izvezi bazu (SQL ili .sqlite)
@@ -436,7 +405,6 @@ SELECT COUNT(*) AS preostalo_pozajmica FROM pozajmice;
     {
         id: 'prodavnica_except_minus',
         dataset: 'prodavnica',
-        title: '32. EXCEPT (u Oracle-u: MINUS)',
         sql: `-- Kupci bez porudzbina: svi kupci minus oni koji su porucivali
 -- SQLite, SQL Server i PostgreSQL pisu EXCEPT; Oracle pise MINUS
 SELECT id FROM kupci
@@ -446,7 +414,6 @@ SELECT kupac_id FROM porudzbine;`,
     {
         id: 'bolnica_intersect',
         dataset: 'bolnica',
-        title: '33. INTERSECT (Pacijenti kod dva lekara)',
         sql: `-- Pacijenti koji su bili i kod lekara 1 i kod lekara 3
 SELECT pacijent_id FROM pregledi WHERE lekar_id = 1
 INTERSECT
@@ -455,7 +422,6 @@ SELECT pacijent_id FROM pregledi WHERE lekar_id = 3;`,
     {
         id: 'biblioteka_right_full_join',
         dataset: 'biblioteka',
-        title: '34. RIGHT i FULL OUTER JOIN',
         sql: `-- RIGHT JOIN zadrzava sve redove desne tabele: i clanove bez pozajmica
 SELECT p.id AS pozajmica, c.ime AS clan
 FROM pozajmice p
@@ -469,7 +435,6 @@ FULL OUTER JOIN pozajmice p ON p.knjiga_id = k.id;`,
     {
         id: 'prodavnica_insert_select',
         dataset: 'prodavnica',
-        title: '35. INSERT ... SELECT (Arhiva skupih proizvoda)',
         sql: `-- Prepisi rezultat upita u drugu tabelu
 CREATE TABLE skupi_proizvodi (naziv TEXT NOT NULL, cena REAL NOT NULL);
 
@@ -482,7 +447,6 @@ SELECT * FROM skupi_proizvodi ORDER BY cena DESC;`,
         id: 'ra_basics',
         dataset: 'skola',
         language: 'ra',
-        title: '36. Relaciona algebra: selekcija, projekcija i razlika',
         sql: `-- Selekcija σ bira redove, projekcija π bira kolone
 π[ime, prezime](σ[prosek > 4.5 ∧ godiste = 2009](ucenici));
 
@@ -493,7 +457,6 @@ SELECT * FROM skupi_proizvodi ORDER BY cena DESC;`,
         id: 'ra_join',
         dataset: 'skola',
         language: 'ra',
-        title: '37. Relaciona algebra: spojevi, preimenovanje i deljenje',
         sql: `-- Spoj po uslovu
 π[ime, prezime, naziv](ucenici ⋈[odeljenje_id = odeljenja.id] odeljenja);
 
@@ -508,7 +471,6 @@ SELECT * FROM skupi_proizvodi ORDER BY cena DESC;`,
         id: 'fd_closure',
         dataset: 'skola',
         language: 'fd',
-        title: '38. Funkcionalne zavisnosti: zatvorenje i kljucevi',
         sql: `-- Prvi red je relacija, a ostali su funkcionalne zavisnosti
 Upis(ucenik, predmet, nastavnik, kabinet, ocena)
 ucenik, predmet -> ocena
@@ -523,7 +485,6 @@ closure: ucenik, predmet`,
         id: 'normalize_to_3nf',
         dataset: 'skola',
         language: 'fd',
-        title: '39. Normalizacija do 3NF sa proverom dekompozicije',
         sql: `-- Nastavak preseta 25: ucenik i podaci o odeljenju u jednoj tabeli
 Upisi(ucenik_id, ime, odeljenje_id, naziv, smer, razred)
 ucenik_id -> ime, odeljenje_id
@@ -538,63 +499,48 @@ decomposition: R1(ucenik_id, ime, odeljenje_id); R2(odeljenje_id, naziv, smer, r
 const at = (name, extra = {}) => ({name, ...extra});
 
 /**
- * A preset of the conceptual ER editor: the task and a model which solves it (to study, or to copy as the reference of
- * a question of the type er_model).
+ * A preset of the conceptual ER editor: a model which solves a task (to study, or to copy as the reference of a question of
+ * the type er_model). The title and the task are texts of the language files (presetTitleKey and presetTaskKey).
  *
  * @param {string} id
  * @param {string} dataset The business the task is about
- * @param {string} title
- * @param {string} task
  * @param {Object} model
  * @returns {Object}
  */
-const erPreset = (id, dataset, title, task, model) => ({id, dataset, language: 'er', title, task,
+const erPreset = (id, dataset, model) => ({id, dataset, language: 'er',
     model: {schema: 'er-v1', relationships: [], generalizations: [], ...model}});
 
 PRESETS.push(
-    erPreset('er_entity_attributes', 'skola', '40. ER: entitet, atribut, kljuc i instanca',
-        'Skola cuva podatke o ucenicima: JMBG (jedinstven), ime, prezime, adresu (ulica i grad), broj telefona (ucenik moze '
-        + 'imati vise brojeva) i starost, koja se racuna iz datuma rodjenja. Nacrtaj entitet Ucenik sa atributima: kljucni, '
-        + 'slozeni, viseznacni i izvedeni.',
+    erPreset('er_entity_attributes', 'skola',
         {entities: [{id: 'u', name: 'Ucenik', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime'),
             at('datum_rodjenja', {type: 'DATE'}), at('adresa', {components: [{name: 'ulica'}, {name: 'grad'}]}),
             at('telefon', {multi: true}), at('starost', {derived: true})]}]}),
-    erPreset('er_one_to_many', 'skola', '41. ER: veza 1:N (ucenik i odeljenje)',
-        'Svaki ucenik pripada tacno jednom odeljenju, a u odeljenju je vise ucenika. Nacrtaj entitete Odeljenje i Ucenik i vezu '
-        + '"pripada"; oznaci kardinalnost i obavezno ucesce ucenika.',
+    erPreset('er_one_to_many', 'skola',
         {entities: [
             {id: 'o', name: 'Odeljenje', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naziv')]},
             {id: 'u', name: 'Ucenik', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime')]}],
         relationships: [{id: 'r1', name: 'pripada', ends: [{entity: 'u', card: 'N', total: true}, {entity: 'o', card: '1'}],
             attributes: []}]}),
-    erPreset('er_one_to_one', 'skola', '42. ER: veza 1:1 (odeljenje i razredni starestina)',
-        'Svako odeljenje ima tacno jednog razrednog starestinu, a nastavnik moze biti razredni starestina najvise jednom '
-        + 'odeljenju. Nacrtaj vezu 1:1; nije svaki nastavnik razredni starestina.',
+    erPreset('er_one_to_one', 'skola',
         {entities: [
             {id: 'o', name: 'Odeljenje', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naziv')]},
             {id: 'n', name: 'Nastavnik', attributes: [at('id', {key: true, type: 'INTEGER'}), at('ime'), at('prezime')]}],
         relationships: [{id: 'r1', name: 'vodi', ends: [{entity: 'o', card: '1', total: true}, {entity: 'n', card: '1'}],
             attributes: []}]}),
-    erPreset('er_many_to_many', 'biblioteka', '43. ER: veza M:N (clan i knjiga)',
-        'Clan biblioteke moze pozajmiti vise knjiga, a knjiga moze biti pozajmljena vise puta. Za svaku pozajmicu cuva se datum '
-        + 'pozajmice. Nacrtaj entitete Clan i Knjiga i vezu "pozajmljuje" sa atributom veze.',
+    erPreset('er_many_to_many', 'biblioteka',
         {entities: [
             {id: 'c', name: 'Clan', attributes: [at('broj_clanske', {key: true, type: 'INTEGER'}), at('ime'), at('prezime')]},
             {id: 'k', name: 'Knjiga', attributes: [at('isbn', {key: true}), at('naslov')]}],
         relationships: [{id: 'r1', name: 'pozajmljuje', ends: [{entity: 'c', card: 'N'}, {entity: 'k', card: 'N'}],
             attributes: [at('datum_pozajmice', {type: 'DATE'})]}]}),
-    erPreset('er_weak_entity', 'bolnica', '44. ER: slab entitet (soba i krevet)',
-        'Bolnica ima sobe sa jedinstvenim brojem. Kreveti se numerisu unutar sobe (krevet 1, 2, ... u svakoj sobi), pa se krevet '
-        + 'ne moze identifikovati bez sobe. Nacrtaj slab entitet Krevet i identifikujucu vezu.',
+    erPreset('er_weak_entity', 'bolnica',
         {entities: [
             {id: 's', name: 'Soba', attributes: [at('broj', {key: true, type: 'INTEGER'}), at('sprat', {type: 'INTEGER'})]},
             {id: 'k', name: 'Krevet', weak: true, identifiedBy: 'r1',
                 attributes: [at('redni_broj', {key: true, type: 'INTEGER'})]}],
         relationships: [{id: 'r1', name: 'ima', identifying: true,
             ends: [{entity: 's', card: '1'}, {entity: 'k', card: 'N', total: true}], attributes: []}]}),
-    erPreset('er_generalization', 'skola', '45. ER: generalizacija (osoba, nastavnik i ucenik)',
-        'U skoli postoje osobe sa JMBG-om, imenom i prezimenom. Osoba je nastavnik (ima zvanje) ili ucenik (ima indeks), '
-        + 'nikad oba, i svaka osoba je jedno od ta dva. Nacrtaj generalizaciju: disjunktnu i potpunu.',
+    erPreset('er_generalization', 'skola',
         {entities: [
             {id: 'o', name: 'Osoba', attributes: [at('jmbg', {key: true}), at('ime'), at('prezime')]},
             {id: 'n', name: 'Nastavnik', attributes: [at('zvanje')]},
@@ -604,11 +550,7 @@ PRESETS.push(
 
 // A guided project in four phases (ER, relational model, physical model, queries) over one business: the library.
 PRESETS.push(
-    {...erPreset('projekat_biblioteka_er', 'biblioteka', '46. Projekat Biblioteka, 1. faza: ER model',
-        'Projekat u cetiri faze: ER model, relacioni model, fizicki model, upiti. Biblioteka ima autore (ime, drzava), knjige '
-        + '(naslov, godina, zanr, dostupno), clanove (ime, jedinstven email, datum upisa) i pozajmice. Knjiga ima jednog autora, '
-        + 'autor moze imati vise knjiga; clan pozajmljuje vise knjiga, a knjiga se pozajmljuje vise puta (datum pozajmice i '
-        + 'vracanja pripadaju vezi). Nacrtaj ER model.',
+    {...erPreset('projekat_biblioteka_er', 'biblioteka',
         {entities: [
             {id: 'a', name: 'Autor', attributes: [at('id', {key: true, type: 'INTEGER'}), at('ime'), at('drzava')]},
             {id: 'k', name: 'Knjiga', attributes: [at('id', {key: true, type: 'INTEGER'}), at('naslov'),
@@ -622,7 +564,6 @@ PRESETS.push(
     {
         id: 'projekat_biblioteka_relacioni',
         dataset: 'biblioteka',
-        title: '47. Projekat Biblioteka, 2. faza: relacioni model',
         manual: true,
         group: 'bp3',
         sql: `-- Prevedi ER model u relacioni model do 3NF: napisi seme relacija, primarne i strane kljuceve.
@@ -637,7 +578,6 @@ SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;`,
     {
         id: 'projekat_biblioteka_fizicki',
         dataset: 'biblioteka',
-        title: '48. Projekat Biblioteka, 3. faza: fizicki model',
         manual: true,
         group: 'bp3',
         sql: `-- Fizicki model: dopuni semu ogranicenjima i indeksima na kopiji tabele.
@@ -657,7 +597,6 @@ SELECT name, type FROM sqlite_master WHERE name LIKE 'knjige2%';`,
     {
         id: 'projekat_biblioteka_upiti',
         dataset: 'biblioteka',
-        title: '49. Projekat Biblioteka, 4. faza: upiti',
         group: 'bp3',
         sql: `-- Odgovori upitima na pitanja biblioteke (dopuni i proveri svaki):
 -- a) knjige koje clan 1 trenutno ima kod sebe (nije vratio)
@@ -687,3 +626,27 @@ export const PRESET_GROUPS = ['bp2', 'bp3'];
  * @returns {Object|null}
  */
 export const getPreset = (id) => PRESETS.find((p) => p.id === id) || null;
+
+/**
+ * Key of the language string with the title of a preset.
+ *
+ * @param {string} id Preset id
+ * @returns {string}
+ */
+export const presetTitleKey = (id) => `preset_${id}`;
+
+/**
+ * Key of the language string with the task of an ER preset.
+ *
+ * @param {string} id Preset id
+ * @returns {string}
+ */
+export const presetTaskKey = (id) => `presettask_${id}`;
+
+/**
+ * Keys of the language strings of the presets: the title of every preset and the task of every ER preset.
+ *
+ * @returns {string[]}
+ */
+export const presetStringKeys = () => PRESETS.flatMap((p) => (p.language === 'er' ?
+    [presetTitleKey(p.id), presetTaskKey(p.id)] : [presetTitleKey(p.id)]));

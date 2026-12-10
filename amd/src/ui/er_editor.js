@@ -27,7 +27,7 @@ import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_
 import {renderSvg} from '../engine/er_svg';
 import {downloadFile} from './download';
 import {h, buildForm} from './er_forms';
-import {PRESETS} from '../presets';
+import {PRESETS, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
 
 const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',
     'ce_exportjson', 'ce_importjson', 'ce_elements', 'ce_name', 'ce_weak', 'ce_identifiedby', 'ce_attributes',
@@ -98,8 +98,9 @@ const svgToPng = (svg, width, height) => new Promise((resolve, reject) => {
  * @returns {Promise<{getModel: Function, setModel: Function}>}
  */
 export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
-    const vals = await getStrings(KEYS.map((key) => ({key, component: 'filter_dblab'})));
-    const s = Object.fromEntries(KEYS.map((key, i) => [key, vals[i]]));
+    const keys = [...KEYS, ...presetStringKeys()];
+    const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
+    const s = Object.fromEntries(keys.map((key, i) => [key, vals[i]]));
     let model = (cfg.model && cfg.model.schema === SCHEMA ? cfg.model : null) || emptyModel();
     let selected = null;
     let mode = 'children';
@@ -306,14 +307,14 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     presetSelect.setAttribute('aria-label', s.ce_presets);
     presetSelect.append(h('option', {value: '', text: s.ce_presetchoose}));
     PRESETS.filter((p) => p.language === 'er').forEach((p) => {
-        presetSelect.append(h('option', {value: p.id, text: p.title}));
+        presetSelect.append(h('option', {value: p.id, text: s[presetTitleKey(p.id)]}));
     });
     presetSelect.addEventListener('change', () => {
         const preset = PRESETS.find((p) => p.id === presetSelect.value);
         // A confirmation is needed before the work in the editor is replaced.
         // eslint-disable-next-line no-alert
         if (preset && (!model.entities.length || window.confirm(s.ce_confirmreplace))) {
-            task.textContent = preset.task;
+            task.textContent = s[presetTaskKey(preset.id)];
             api.setModel(JSON.parse(JSON.stringify(preset.model)));
         }
         presetSelect.value = '';
