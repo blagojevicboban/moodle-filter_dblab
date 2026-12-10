@@ -47,10 +47,10 @@
                 <tr>
                     <th>{{#str}}ercolname, filter_dblab{{/str}}</th>
                     <th>{{#str}}ercoltype, filter_dblab{{/str}}</th>
-                    <th class="text-center" title="{{#str}}ercolpk, filter_dblab{{/str}}">{{#str}}ercolpkabbr, filter_dblab{{/str}}</th>
-                    <th class="text-center" title="{{#str}}ercolnotnull, filter_dblab{{/str}}">{{#str}}ercolnnabbr, filter_dblab{{/str}}</th>
-                    <th class="text-center" title="{{#str}}ercolunique, filter_dblab{{/str}}">{{#str}}ercoluqabbr, filter_dblab{{/str}}</th>
-                    <th class="text-center" title="{{#str}}ercolautoinc, filter_dblab{{/str}}">{{#str}}ercolaiabbr, filter_dblab{{/str}}</th>
+                    <th class="text-center">PK</th>
+                    <th class="text-center">NN</th>
+                    <th class="text-center">UQ</th>
+                    <th class="text-center">AI</th>
                     <th>{{#str}}ercoldefault, filter_dblab{{/str}}</th>
                     <th></th>
                 </tr>
@@ -60,10 +60,10 @@
                 <tr data-region="col-row">
                     <td><input type="text" class="form-control form-control-sm font-monospace" data-field="name" value="{{name}}" spellcheck="false" aria-label="{{#str}}ercolname, filter_dblab{{/str}}"></td>
                     <td><input type="text" class="form-control form-control-sm font-monospace" data-field="type" value="{{type}}" list="{{uniqid}}-types" spellcheck="false" aria-label="{{#str}}ercoltype, filter_dblab{{/str}}"></td>
-                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="pk"{{#pk}} checked{{/pk}} aria-label="{{#str}}ercolpk, filter_dblab{{/str}}"></td>
-                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="notNull"{{#notNull}} checked{{/notNull}} aria-label="{{#str}}ercolnotnull, filter_dblab{{/str}}"></td>
-                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="unique"{{#unique}} checked{{/unique}} aria-label="{{#str}}ercolunique, filter_dblab{{/str}}"></td>
-                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="autoIncrement"{{#autoIncrement}} checked{{/autoIncrement}} aria-label="{{#str}}ercolautoinc, filter_dblab{{/str}}"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="pk"{{#pk}} checked{{/pk}} aria-label="PK"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="notNull"{{#notNull}} checked{{/notNull}} aria-label="NOT NULL"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="unique"{{#unique}} checked{{/unique}} aria-label="UNIQUE"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="autoIncrement"{{#autoIncrement}} checked{{/autoIncrement}} aria-label="AUTO_INCREMENT"></td>
                     <td><input type="text" class="form-control form-control-sm font-monospace" data-field="defaultValue" value="{{defaultValue}}" spellcheck="false" aria-label="{{#str}}ercoldefault, filter_dblab{{/str}}"></td>
                     <td><button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-col" aria-label="{{#str}}erremovecol, filter_dblab{{/str}}">&times;</button></td>
                 </tr>
