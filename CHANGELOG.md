@@ -2,6 +2,15 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.5.0] - 2026-12-12
+
+### Added
+- Non-relational models for the elective "Nerelacione baze podataka" (engine `nosql`, `model`: `document`, `kv`, `graph`), all in the browser, no server:
+  - documents with MongoDB syntax: find with operators, projection, sort/skip/limit, insert/update/delete with update operators, unique indexes, aggregate ($match, $group, $project, $unwind, $lookup, $addFields, $facet, ...);
+  - key-value with Redis commands: strings, hashes, lists, sets, sorted sets, expiry (ADVANCE moves the clock);
+  - graph with a subset of Cypher: MATCH with variable length paths, WHERE, CREATE, MERGE, SET, DELETE, WITH, UNWIND, aggregation, plus a picture of the graph.
+- 9 datasets and 31 presets, texts in en, sr_lt, sr_cr.
+
 ## [1.4.2] - 2026-12-10
 
 ### Fixed

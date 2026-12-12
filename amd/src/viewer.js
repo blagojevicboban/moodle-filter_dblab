@@ -25,6 +25,7 @@ import Notification from 'core/notification';
 import {mountWorkspace} from './ui/workspace';
 import {mountServerWorkspace} from './ui/server_workspace';
 import {mountErEditor} from './ui/er_editor';
+import {mountNosqlWorkspace} from './ui/nosql_workspace';
 import {attach} from './classlive';
 
 /**
@@ -53,9 +54,12 @@ const readConfig = (el) => {
  */
 const mountOne = (el, cfg, sqljsBase, contextid) => {
     // Engine "er": the editor of a conceptual model (Chen), no database. Engine "mysql": the exercise runs on the
-    // CodeLab runner (MariaDB), not in the browser.
+    // CodeLab runner (MariaDB), not in the browser. Engine "nosql": documents, key-value or graph, in the browser.
     if (cfg.engine === 'er') {
         return mountErEditor(el, cfg);
+    }
+    if (cfg.engine === 'nosql') {
+        return mountNosqlWorkspace(el, cfg);
     }
     if (cfg.engine === 'mysql') {
         return mountServerWorkspace(el, cfg, contextid);

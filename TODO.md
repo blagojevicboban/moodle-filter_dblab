@@ -60,3 +60,10 @@ Sve planirane faze (D1–D6) su završene. Sledeće stavke su opcionalne za kasn
 - **Konceptualni ER — agregacija**: podrška za agregaciju (veza tretirana kao entitet) u `er-v1` modelu, Čenovom editoru i `er_model` ocenjivanju.
 - **Server mod (`engine: "mysql"`) — proširenja**: ER dijagram iz `information_schema` i `mysqldump`-stil izvoz za MariaDB vežbe.
 - **SQL Server (T-SQL)**: eventualna podrška za T-SQL dijalekt ako runner dobije SQL Server kontejner.
+
+## NoSQL (nerelacione baze, izborni IV razred)
+
+Urađeno u 1.5.0: dokumenti, ključ–vrednost, graf (filter + tiny). Preostalo:
+- `qtype_dblab`: režimi ocenjivanja za NoSQL. Serverska ocena traži PHP port motora (ili ocenu rezultata poslatog iz pregledača, što nije sigurno).
+- Autocomplete za NoSQL editore; `$` pozicioni operator u update-u; `$lookup` sa pipeline-om; `$graphLookup`; Cypher `shortestPath`.
+- Demo kurs na demo.codelabedu.com, snimci ekrana, opis za Marketplace.
