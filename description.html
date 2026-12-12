@@ -8,23 +8,23 @@
 
 <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
 
-<p><strong>What's new in 1.4.0</strong></p>
+<p><strong>What's new in 1.5.0</strong></p>
 <ul>
-<li><strong>Class view:</strong> a student's own copy of an exercise is kept on the server, and the teacher sees the copies of the whole class, one large, with the names hidden if needed.</li>
-<li><strong>Follow the teacher:</strong> the teacher broadcasts an exercise live and the students are offered to follow it. Following is never automatic, the workspace is locked while it lasts, and Take a copy keeps the teacher's work.</li>
-<li><strong>Restore original:</strong> brings back the starting state of an exercise and removes the student's copy.</li>
-<li><strong>Works for all three kinds of exercise:</strong> the SQLite workspace, the MariaDB workspace and the conceptual ER editor.</li>
+<li><strong>NoSQL mode:</strong> a fourth kind of exercise, <code>engine: "nosql"</code>, runs in the browser with no server.</li>
+<li><strong>Three models:</strong> documents (MongoDB shell: find, update operators, aggregation pipeline), key-value (Redis commands, expiry, hashes, lists, sets, sorted sets) and graph (Cypher subset with a drawn graph view).</li>
+<li><strong>9 datasets and 30 presets:</strong> school, store and blog documents, sessions, leaderboard and cart, social network, movies and roads.</li>
 </ul>
 
 <p><strong>Key features</strong></p>
 <ul>
 <li><strong>Zero server setup for SQLite:</strong> Bundled <code>sql.js</code> (SQLite 3.54.1) runs completely in the browser with no external CDN, Docker or runner service.</li>
+<li><strong>NoSQL in the browser:</strong> documents (MongoDB), key-value (Redis) and graph (Cypher), with a graph view.</li>
 <li><strong>Optional MariaDB / MySQL runner:</strong> Switch an exercise to <code>engine: "mysql"</code> to run stored procedures, functions, cursors and privilege tasks via <code>tiny_codelab</code>.</li>
 <li><strong>Live schema tree &amp; ER diagrams:</strong> Real-time table/view/index/trigger sidebar, click-to-insert identifiers, schema-aware autocomplete, live schema ER diagram and a standalone conceptual Chen ER editor.</li>
 <li><strong>Query Stepper, plans, sessions &amp; backups:</strong> Step through <code>SELECT</code> clauses, inspect <code>EXPLAIN QUERY PLAN</code> trees, open a second session for transactions/locks, and export/import SQL dumps or <code>.sqlite</code> files.</li>
 <li><strong>Relational algebra &amp; normalization:</strong> Evaluate relational algebra expressions with tree and SQL translation, and compute attribute closures, candidate keys, minimal cover, normal forms and 3NF decompositions.</li>
 <li><strong>ORM view &amp; database unit tests:</strong> Explore C# EF Core model classes and LINQ-to-SQL translation (including N+1), and run declarative SQL unit tests against the database.</li>
-<li><strong>6 built-in datasets &amp; 49 presets:</strong> School, Library, Online Store, Company/HR, Movies and Hospital databases with 49 curriculum-aligned exercises.</li>
+<li><strong>6 built-in datasets &amp; 49 presets:</strong> School, Library, Online Store, Company/HR, Movies and Hospital databases with 49 curriculum-aligned exercises, plus 9 NoSQL datasets with 30 presets.</li>
 </ul>
 
 <p><strong>The DBLab plugins</strong></p>
