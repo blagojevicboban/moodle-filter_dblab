@@ -93,6 +93,7 @@
             <div class="dblab-editor-wrap position-relative mb-2">
                 <label class="visually-hidden" for="{{id}}-text">{{editorLabel}}</label>
                 <textarea id="{{id}}-text" class="form-control font-monospace dblab-sql-input" rows="7" spellcheck="false" data-region="sql-input" {{#isReadonly}}readonly{{/isReadonly}}>{{starterText}}</textarea>
+                <div class="dblab-ac-list d-none" data-region="ac-list" role="listbox"></div>
             </div>
             <div class="dblab-output" data-region="sql-output" aria-live="polite"></div>
             {{#showGraph}}

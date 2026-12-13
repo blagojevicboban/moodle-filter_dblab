@@ -92,8 +92,10 @@ const buildCandidates = (schema, tableRef, prefix) => {
  * @param {HTMLTextAreaElement} textarea Target SQL editor
  * @param {HTMLElement} listHost Container element for the dropdown list
  * @param {Function} getSchema Returns current live schema object
+ * @param {?Function} provider Optional (text, cursor) => {start, trigger, items}; replaces the SQL candidates
+ *                    (used by the NoSQL editors, see nosql_complete.js)
  */
-export const attachAutocomplete = (textarea, listHost, getSchema) => {
+export const attachAutocomplete = (textarea, listHost, getSchema, provider = null) => {
     let items = [];
     let activeIdx = 0;
     let tokenStart = 0;
@@ -140,6 +142,18 @@ export const attachAutocomplete = (textarea, listHost, getSchema) => {
     };
 
     const refresh = (force = false) => {
+        if (provider) {
+            const found = provider(textarea.value, textarea.selectionStart);
+            tokenStart = found.start;
+            if (!force && !found.trigger && textarea.selectionStart - found.start < 2) {
+                close();
+                return;
+            }
+            items = found.items;
+            activeIdx = 0;
+            renderList();
+            return;
+        }
         const {prefix, tableRef, start} = readTokenBeforeCursor(textarea.value, textarea.selectionStart);
         tokenStart = start;
         if (!force && !tableRef && prefix.length < 2) {
@@ -170,7 +184,7 @@ export const attachAutocomplete = (textarea, listHost, getSchema) => {
             ev.preventDefault();
             activeIdx = (activeIdx - 1 + items.length) % items.length;
             renderList();
-        } else if (ev.key === 'Tab' || ev.key === 'Enter') {
+        } else if ((ev.key === 'Tab' || ev.key === 'Enter') && !ev.ctrlKey && !ev.metaKey) {
             ev.preventDefault();
             applyItem(items[activeIdx]);
         } else if (ev.key === 'Escape') {

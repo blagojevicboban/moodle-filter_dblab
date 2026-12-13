@@ -2,6 +2,16 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.6.0] - 2026-12-13
+
+### Added
+- Autocomplete in the NoSQL editors (same dropdown as SQL; Ctrl+Space forces it): collections after `db.`, collection methods after `db.name.`, cursor methods after a call, MongoDB operators after `# Changelog
+
+All notable changes to `filter_dblab` are documented in this file.
+
+, the fields of the collection named in the statement; Redis commands at the start of a line and the existing keys after them; Cypher keywords and, after `:`, node labels inside round brackets and relationship types inside square brackets.
+- Ctrl+Enter runs the query even while the completion list is open.
+
 ## [1.5.1] - 2026-12-13
 
 ### Added

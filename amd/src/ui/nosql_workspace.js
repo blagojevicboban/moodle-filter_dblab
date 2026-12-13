@@ -31,6 +31,8 @@ import {NOSQL_DATASETS, NOSQL_MODELS, listNosqlDatasets} from '../nosql_datasets
 import {NOSQL_PRESETS, nosqlPresetsOf, nosqlPresetTitleKey} from '../nosql_presets';
 import {renderResultGrid, renderError} from './result_grid';
 import {renderGraph} from './graph_view';
+import {attachAutocomplete} from './autocomplete';
+import {nosqlComplete, completionSummary} from './nosql_complete';
 import {fullscreenButton} from '../fullscreen';
 import {themeButton} from '../theme';
 
@@ -347,6 +349,11 @@ export const mountNosqlWorkspace = async(el, cfg) => {
             setEditor(preset.text);
         }
     });
+    const acList = el.querySelector('[data-region="ac-list"]');
+    if (acList && !textarea.readOnly) {
+        const summaryOf = () => (db ? completionSummary(model, db) : []);
+        attachAutocomplete(textarea, acList, () => null, (text, pos) => nosqlComplete(model, summaryOf(), text, pos));
+    }
     textarea.addEventListener('keydown', (ev) => {
         if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
             ev.preventDefault();
