@@ -8,10 +8,10 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.4.0 (pregled odeljenja, Prati nastavnika i Vrati original za SQLite, MariaDB i ER; SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
+Stanje: `filter_dblab` 1.5.1 (pregled odeljenja, Prati nastavnika i Vrati original za SQLite, MariaDB i ER; SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
 konceptualni ER editor u Čenovoj notaciji sa prevođenjem u tabele, Query Stepper, plan upita, druga sesija, rezervne
 kopije, relaciona algebra, normalizacija, ORM pogled, jedinični testovi baze, 6 skupova podataka, 49 preseta grupisanih
-po BP II/III), `tiny_dblab` 1.2.0 (izbor okruženja `sqlite` / `mysql` / `er` i grupisani preseti), `qtype_dblab` 1.2.0
+po BP II/III), `tiny_dblab` 1.3.0 (izbor okruženja `sqlite` / `mysql` / `er` i grupisani preseti), `qtype_dblab` 1.3.2
 (10 režima: `select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`,
 `routine_result`, `grants_state`, `er_model`, `db_tests`, plus 6 XML banaka pitanja u `examples/bp-2/` i
 `examples/bp-3/`).
@@ -63,7 +63,7 @@ Sve planirane faze (D1–D6) su završene. Sledeće stavke su opcionalne za kasn
 
 ## NoSQL (nerelacione baze, izborni IV razred)
 
-Urađeno u 1.5.0: dokumenti, ključ–vrednost, graf (filter + tiny). Preostalo:
-- `qtype_dblab`: režimi ocenjivanja za NoSQL. Serverska ocena traži PHP port motora (ili ocenu rezultata poslatog iz pregledača, što nije sigurno).
+Urađeno: 1.5.0 dokumenti, ključ–vrednost, graf (filter + tiny); qtype 1.3.x ocenjivanje preko CodeLab runnera (`nosql_result`, `nosql_state`); demo kurs 12 i opis za Marketplace; 1.5.1 tekstualni opis ER dijagrama i grafa za čitače ekrana. Preostalo:
 - Autocomplete za NoSQL editore; `$` pozicioni operator u update-u; `$lookup` sa pipeline-om; `$graphLookup`; Cypher `shortestPath`.
-- Demo kurs na demo.codelabedu.com, snimci ekrana, opis za Marketplace.
+- Pristupačnost `plan_view` i `orm_view`; tastaturna navigacija po SVG elementima ER editora.
+- Testovi za `tiny_dblab`; snimci ekrana za NoSQL.
