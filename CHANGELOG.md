@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.6.1] - 2026-12-13
+
+### Changed
+- Accessibility of the query plan and the ORM view: the statement and the code blocks can be reached with the keyboard (long lines scroll) and have names, the plan steps list and the ORM form and the navigation checkboxes are named groups, the two ORM sections are real headings. New strings `planstatement`, `plansteps`, `ormnavigations` in en, sr_lt and sr_cr.
+
 ## [1.6.0] - 2026-12-13
 
 ### Added

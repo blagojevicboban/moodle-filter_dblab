@@ -33,11 +33,15 @@ const BADGES = {
  *
  * @param {Array<Object>} nodes Plan nodes
  * @param {Object<string, string>} strings Localised UI strings
+ * @param {boolean} root True for the top level, which gets the name of the list
  * @returns {HTMLUListElement}
  */
-const buildList = (nodes, strings) => {
+const buildList = (nodes, strings, root = false) => {
     const list = document.createElement('ul');
     list.className = 'dblab-plan-list small mb-1';
+    if (root) {
+        list.setAttribute('aria-label', strings.plansteps);
+    }
     for (const node of nodes) {
         const item = document.createElement('li');
         if (BADGES[node.kind]) {
@@ -76,7 +80,10 @@ export const renderPlans = (host, plans, error, strings) => {
         const sql = document.createElement('pre');
         sql.className = 'small bg-light border rounded p-2 mb-1 font-monospace';
         sql.textContent = plan.sql;
-        host.append(sql, buildList(plan.tree, strings));
+        // A long statement scrolls sideways: let the keyboard reach it.
+        sql.tabIndex = 0;
+        sql.setAttribute('aria-label', strings.planstatement);
+        host.append(sql, buildList(plan.tree, strings, true));
     }
     if (error) {
         const alert = document.createElement('div');

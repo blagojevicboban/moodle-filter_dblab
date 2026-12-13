@@ -36,7 +36,13 @@ const make = (tag, className, text) => {
     return node;
 };
 
-const code = (text) => make('pre', 'small bg-light border rounded p-2 mb-2 font-monospace', text);
+const code = (text, label) => {
+    const node = make('pre', 'small bg-light border rounded p-2 mb-2 font-monospace', text);
+    // Long lines scroll sideways: let the keyboard reach the block, and name it for a screen reader.
+    node.tabIndex = 0;
+    node.setAttribute('aria-label', label);
+    return node;
+};
 
 const select = (options, label) => {
     const node = make('select', 'form-select form-select-sm w-auto');
@@ -62,12 +68,14 @@ export const renderOrm = (host, schema, strings) => {
         host.appendChild(make('div', 'small text-muted', strings.notables));
         return;
     }
-    host.appendChild(make('div', 'fw-bold small mb-1', strings.ormclasses));
-    host.appendChild(code(generateClasses(schema)));
-    host.appendChild(make('div', 'fw-bold small mb-1', strings.ormquery));
+    host.appendChild(make('h4', 'h6 fw-bold small mb-1', strings.ormclasses));
+    host.appendChild(code(generateClasses(schema), strings.ormclasses));
+    host.appendChild(make('h4', 'h6 fw-bold small mb-1', strings.ormquery));
 
     const entities = describeModel(schema);
     const form = make('div', 'd-flex flex-wrap gap-2 align-items-center mb-2');
+    form.setAttribute('role', 'group');
+    form.setAttribute('aria-label', strings.ormquery);
     const table = select(entities.map((e) => [e.table, e.table]), strings.ormtable);
     const column = select([], strings.ormcolumn);
     const op = select(OPS.map((o) => [o, o]), strings.ormoperator);
@@ -80,6 +88,8 @@ export const renderOrm = (host, schema, strings) => {
     const descLabel = make('label', 'form-check-label small');
     descLabel.append(desc, ' ', strings.ormdesc);
     const navs = make('span', 'small');
+    navs.setAttribute('role', 'group');
+    navs.setAttribute('aria-label', strings.ormnavigations);
     form.append(table, column, op, value, order, descLabel, navs);
     const result = make('div');
     host.append(form, result);
@@ -120,10 +130,11 @@ export const renderOrm = (host, schema, strings) => {
             result.appendChild(alert);
             return;
         }
-        result.append(make('div', 'small text-muted', 'LINQ'), code(built.linq),
-            make('div', 'small text-muted', 'SQL'), code(built.sql));
+        result.append(make('div', 'small text-muted', 'LINQ'), code(built.linq, 'LINQ'),
+            make('div', 'small text-muted', 'SQL'), code(built.sql, 'SQL'));
         if (built.nPlusOne.length) {
-            result.append(make('div', 'small text-muted', strings.ormnplus), code(built.queries.concat(built.nPlusOne).join('\n')));
+            const lazyQueries = built.queries.concat(built.nPlusOne).join('\n');
+            result.append(make('div', 'small text-muted', strings.ormnplus), code(lazyQueries, strings.ormnplus));
         }
     };
     table.addEventListener('change', () => {
