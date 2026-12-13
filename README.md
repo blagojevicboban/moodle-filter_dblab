@@ -32,6 +32,14 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 |---|---|
 | ![DBLab ORM View](docs/screenshots/07-orm-view.png) | ![DBLab Database Unit Tests](docs/screenshots/08-db-tests.png) |
 
+| NoSQL: Documents (MongoDB syntax) | NoSQL: Key-value (Redis commands) |
+|---|---|
+| ![DBLab documents](docs/screenshots/09-nosql-documents.png) | ![DBLab key-value](docs/screenshots/10-nosql-keyvalue.png) |
+
+| NoSQL: Graph (Cypher) with the picture of the result |
+|---|
+| ![DBLab graph](docs/screenshots/11-nosql-graph.png) |
+
 ## Indexes, transactions, ORM, unit tests and backups
 
 - **Query plan** shows `EXPLAIN QUERY PLAN` of every query in the editor as a tree, marking full scans, index searches

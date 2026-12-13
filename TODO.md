@@ -65,4 +65,3 @@ Sve planirane faze (D1–D6) su završene. Sledeće stavke su opcionalne za kasn
 
 Urađeno: 1.5.0 dokumenti, ključ–vrednost, graf (filter + tiny); qtype 1.3.x ocenjivanje preko CodeLab runnera (`nosql_result`, `nosql_state`); demo kurs 12 i opis za Marketplace; 1.5.1 tekstualni opis ER dijagrama i grafa za čitače ekrana. Preostalo:
 - `$` pozicioni operator u update-u; `$lookup` sa pipeline-om; `$graphLookup`; Cypher `shortestPath`.
-- Snimci ekrana za NoSQL.
