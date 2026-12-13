@@ -219,6 +219,49 @@ const drawGeneralization = (generalization, byId) => {
     return `<g data-kind="generalization" data-id="${escapeXml(generalization.id || generalization.parent)}">${svg}</g>`;
 };
 
+/**
+ * The element which a navigation key selects: arrows go to the next or previous element (round the ring), Home and End to
+ * the first and the last.
+ *
+ * @param {string} key Value of KeyboardEvent.key
+ * @param {number} index Index of the selected element, -1 for none
+ * @param {number} total Number of elements
+ * @returns {number} New index, or -1 when the key does not navigate or there is nothing to select
+ */
+export const navigateIndex = (key, index, total) => {
+    if (total < 1) {
+        return -1;
+    }
+    const forward = ['ArrowRight', 'ArrowDown'];
+    const backward = ['ArrowLeft', 'ArrowUp'];
+    if (key === 'Home') {
+        return 0;
+    }
+    if (key === 'End') {
+        return total - 1;
+    }
+    if (forward.includes(key)) {
+        return index < 0 ? 0 : (index + 1) % total;
+    }
+    if (backward.includes(key)) {
+        return index < 0 ? total - 1 : (index - 1 + total) % total;
+    }
+    return -1;
+};
+
+/**
+ * The shift of the selected element for Alt + arrow (10 units; with Shift 1 unit).
+ *
+ * @param {string} key Value of KeyboardEvent.key
+ * @param {boolean} shift Shift is held
+ * @returns {{dx: number, dy: number}|null} Null when the key does not move
+ */
+export const moveDelta = (key, shift) => {
+    const step = shift ? 1 : 10;
+    const deltas = {ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step]};
+    return deltas[key] ? {dx: deltas[key][0], dy: deltas[key][1]} : null;
+};
+
 export const fill = (template, values) => String(template).replace(/\{\$a->(\w+)\}/g, (all, key) => values[key] ?? '');
 
 /**

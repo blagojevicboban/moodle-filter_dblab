@@ -24,7 +24,7 @@
 
 import {get_strings as getStrings} from 'core/str';
 import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model';
-import {renderSvg, describeModel, fill} from '../engine/er_svg';
+import {renderSvg, describeModel, fill, navigateIndex, moveDelta} from '../engine/er_svg';
 import {downloadFile} from './download';
 import {h, buildForm} from './er_forms';
 import {PRESETS, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
@@ -40,7 +40,7 @@ const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_
     'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace',
     'ce_desc_disjoint', 'ce_desc_end', 'ce_desc_entity', 'ce_desc_generalization', 'ce_desc_identifying', 'ce_desc_noattrs',
     'ce_desc_overlapping', 'ce_desc_relationship', 'ce_desc_summary', 'ce_desc_title', 'ce_desc_total', 'ce_desc_totalgen',
-    'ce_desc_weak'];
+    'ce_desc_weak', 'ce_kb_hint', 'ce_kb_hint_move', 'ce_kb_moved', 'ce_kb_selected'];
 
 const nextId = (prefix, model) => {
     const used = new Set([...model.entities, ...(model.relationships || []), ...(model.generalizations || [])].map((i) => i.id));
@@ -128,6 +128,8 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const list = h('div', {className: 'list-group list-group-flush mb-2'});
     const panel = h('div', {});
     const result = h('div', {className: 'mt-2', 'aria-live': 'polite'});
+    // What the keyboard did (the element selected or moved), said to a screen reader.
+    const keyStatus = h('div', {className: 'visually-hidden sr-only', role: 'status'});
     const task = h('p', {className: 'small mb-2'});
     const importInput = h('input', {type: 'file', accept: 'application/json,.json', className: 'd-none'});
 
@@ -143,7 +145,8 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
             svgNode.setAttribute('aria-label', summary);
         }
         const items = describeModel(model, s).map((line) => h('li', {text: line}));
-        description.replaceChildren(h('p', {text: `${s.ce_desc_title}: ${summary}`}), h('ul', {}, ...items));
+        const hints = [s.ce_kb_hint].concat(readonly ? [] : [s.ce_kb_hint_move]).map((text) => h('p', {text}));
+        description.replaceChildren(h('p', {text: `${s.ce_desc_title}: ${summary}`}), h('ul', {}, ...items), ...hints);
     };
     const redraw = () => {
         canvas.innerHTML = renderSvg(model).svg;
@@ -320,6 +323,42 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         canvas.addEventListener('pointerup', stop);
     });
 
+    // Keyboard: arrows select the previous or next element, Alt + arrows move the selected one (Shift: finer).
+    const parentName = (item) => model.entities.find((e) => e.id === item.parent)?.name;
+    const elements = () => [['entity', model.entities], ['relationship', model.relationships],
+        ['generalization', model.generalizations]].flatMap(([kind, items]) => (items || []).map((item) => ({
+        kind, item, id: item.id || item.parent,
+        label: kind === 'generalization' ? `${s.ce_generalization}: ${parentName(item)}` : item.name,
+    })));
+    canvas.addEventListener('keydown', (event) => {
+        if (event.target !== canvas || event.ctrlKey || event.metaKey) {
+            return;
+        }
+        const all = elements();
+        const index = all.findIndex((e) => selected && e.kind === selected.kind && e.id === selected.id);
+        if (event.altKey) {
+            const delta = moveDelta(event.key, event.shiftKey);
+            if (!delta || index < 0 || readonly) {
+                return;
+            }
+            event.preventDefault();
+            all[index].item.x = Math.round(all[index].item.x + delta.dx);
+            all[index].item.y = Math.round(all[index].item.y + delta.dy);
+            redraw();
+            onChange(model);
+            keyStatus.textContent = fill(s.ce_kb_moved, {name: all[index].label, x: all[index].item.x, y: all[index].item.y});
+            return;
+        }
+        const next = navigateIndex(event.key, index, all.length);
+        if (next < 0) {
+            return;
+        }
+        event.preventDefault();
+        select(all[next].kind, all[next].id);
+        keyStatus.textContent = fill(s.ce_kb_selected, {name: all[next].label, n: next + 1, total: all.length});
+        canvas.querySelector('.dblab-ce-selected')?.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+    });
+
     // Examples of the plan: a task and a model which solves it.
     const presetSelect = h('select', {className: 'form-select form-select-sm w-auto'});
     presetSelect.setAttribute('aria-label', s.ce_presets);
@@ -341,7 +380,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
     el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, readonly ? h('span') : presetSelect, task, importInput,
         h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
-            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas, description), side), result));
+            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas, description, keyStatus), side), result));
     const api = {
         getModel: () => model,
         setModel: (next) => {

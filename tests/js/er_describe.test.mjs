@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {describeModel} from '../../amd/src/engine/er_svg.js';
+import {describeModel, navigateIndex, moveDelta} from '../../amd/src/engine/er_svg.js';
 
 const s = {
     ce_key: 'Key', ce_multi: 'Multivalued', ce_derived: 'Derived',
@@ -53,4 +53,24 @@ test('describeModel reads entities, relationships and generalizations', () => {
         'Relationship pripada (identifying) connects Ucenik (cardinality N, total participation); Odeljenje (cardinality 1).',
         'Ucenik is generalized into Stavka (overlapping, total).',
     ]);
+});
+
+test('navigateIndex: arrows go round the elements, Home and End to the ends', () => {
+    assert.equal(navigateIndex('ArrowRight', -1, 4), 0);
+    assert.equal(navigateIndex('ArrowLeft', -1, 4), 3);
+    assert.equal(navigateIndex('ArrowDown', 3, 4), 0);
+    assert.equal(navigateIndex('ArrowUp', 0, 4), 3);
+    assert.equal(navigateIndex('ArrowRight', 1, 4), 2);
+    assert.equal(navigateIndex('Home', 2, 4), 0);
+    assert.equal(navigateIndex('End', 0, 4), 3);
+    assert.equal(navigateIndex('a', 1, 4), -1);
+    assert.equal(navigateIndex('ArrowRight', -1, 0), -1);
+});
+
+test('moveDelta: 10 units, 1 with Shift, none for other keys', () => {
+    assert.deepEqual(moveDelta('ArrowLeft', false), {dx: -10, dy: 0});
+    assert.deepEqual(moveDelta('ArrowDown', false), {dx: 0, dy: 10});
+    assert.deepEqual(moveDelta('ArrowUp', true), {dx: 0, dy: -1});
+    assert.deepEqual(moveDelta('ArrowRight', true), {dx: 1, dy: 0});
+    assert.equal(moveDelta('Enter', false), null);
 });

@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.7.0] - 2026-12-13
+
+### Added
+- Keyboard navigation in the Chen ER editor: with the diagram focused, the arrow keys select the previous or next element (entities, relationships, generalizations), Home and End the first or the last; Alt with the arrows moves the selected element by 10 units, Alt+Shift by 1 (not in read-only blocks). A screen reader hears the element selected or the new position and a hint in the description of the diagram. New strings `ce_kb_hint`, `ce_kb_hint_move`, `ce_kb_moved`, `ce_kb_selected` in en, sr_lt and sr_cr.
+
 ## [1.6.1] - 2026-12-13
 
 ### Changed
