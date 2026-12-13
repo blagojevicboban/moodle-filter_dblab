@@ -219,6 +219,44 @@ const drawGeneralization = (generalization, byId) => {
     return `<g data-kind="generalization" data-id="${escapeXml(generalization.id || generalization.parent)}">${svg}</g>`;
 };
 
+export const fill = (template, values) => String(template).replace(/\{\$a->(\w+)\}/g, (all, key) => values[key] ?? '');
+
+/**
+ * The diagram as sentences, for a screen reader: every entity with its attributes, every relationship with its ends and
+ * every generalization. The same information as the picture, in reading order.
+ *
+ * @param {Object} model A model of er-v1
+ * @param {Object} s Language strings (ce_desc_*, ce_key, ce_multi, ce_derived)
+ * @returns {string[]} One sentence per element
+ */
+export const describeModel = (model, s) => {
+    const name = new Map(model.entities.map((entity) => [entity.id, entity.name]));
+    const lines = [];
+    for (const entity of model.entities) {
+        const attrs = (entity.attributes || []).map((a) => {
+            const flags = [a.key ? s.ce_key : '', a.multi ? s.ce_multi : '', a.derived ? s.ce_derived : '']
+                .filter(Boolean).join(', ');
+            const parts = Array.isArray(a.components) && a.components.length
+                ? ` [${a.components.map((c) => c.name).join(', ')}]` : '';
+            return `${a.name}${parts}${flags ? ` (${flags})` : ''}`;
+        });
+        lines.push(fill(s.ce_desc_entity, {name: entity.name, weak: entity.weak ? s.ce_desc_weak : '',
+            attrs: attrs.length ? attrs.join('; ') : s.ce_desc_noattrs}));
+    }
+    for (const rel of model.relationships || []) {
+        const ends = (rel.ends || []).map((end) => fill(s.ce_desc_end, {entity: name.get(end.entity) ?? end.entity,
+            card: end.card, total: end.total ? s.ce_desc_total : ''})).join('; ');
+        lines.push(fill(s.ce_desc_relationship, {name: rel.name, identifying: rel.identifying ? s.ce_desc_identifying : '',
+            ends}));
+    }
+    for (const g of model.generalizations || []) {
+        lines.push(fill(s.ce_desc_generalization, {parent: name.get(g.parent) ?? g.parent,
+            children: (g.children || []).map((id) => name.get(id) ?? id).join(', '),
+            kind: g.disjoint ? s.ce_desc_disjoint : s.ce_desc_overlapping, total: g.total ? s.ce_desc_totalgen : ''}));
+    }
+    return lines;
+};
+
 /**
  * The whole model as one SVG element.
  *

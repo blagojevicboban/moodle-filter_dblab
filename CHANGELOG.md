@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## [1.5.1] - 2026-12-13
+
+### Added
+- Screen readers: the Chen ER editor has a text description of the diagram (every entity with its attributes, every relationship with its ends, every generalization) and a summary as the name of the picture; the graph of the NoSQL workspace has the nodes and relationships as text, marking those returned by the last query. Texts in en, sr_lt and sr_cr.
+
 ## [1.5.0] - 2026-12-12
 
 ### Added

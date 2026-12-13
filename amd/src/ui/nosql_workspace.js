@@ -38,7 +38,8 @@ const BASE_KEYS = [
     'executedin', 'exitfullscreen', 'fullscreen', 'exportcsv', 'queryok', 'rows', 'truncated', 'theme_contrast', 'theme_dark',
     'theme_light', 'toggletheme',
     'nosql_collections', 'nosql_documents', 'nosql_editor_document', 'nosql_editor_graph', 'nosql_editor_kv',
-    'nosql_empty', 'nosql_engine_document', 'nosql_engine_graph', 'nosql_engine_kv', 'nosql_graphcaption', 'nosql_help_document',
+    'nosql_empty', 'nosql_engine_document', 'nosql_engine_graph', 'nosql_engine_kv', 'nosql_graphcaption',
+    'nosql_graphmarked', 'nosql_graphtext', 'nosql_help_document',
     'nosql_help_graph', 'nosql_help_kv', 'nosql_keys', 'nosql_labels', 'nosql_nodocuments', 'nosql_types',
     'nosql_stat_labelsAdded', 'nosql_stat_nodesCreated', 'nosql_stat_nodesDeleted', 'nosql_stat_propsSet',
     'nosql_stat_relsCreated', 'nosql_stat_relsDeleted',
@@ -264,7 +265,8 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         graphHost.classList.toggle('d-none', !showGraph);
         const snapshot = db.impl.snapshot();
         renderGraph(graphHost, snapshot, marks, strings.nosql_graphcaption.replace('{$a->nodes}', String(snapshot.nodes.length))
-            .replace('{$a->rels}', String(snapshot.rels.length)));
+            .replace('{$a->rels}', String(snapshot.rels.length)),
+            {title: strings.nosql_graphtext, marked: strings.nosql_graphmarked});
     };
 
     const refresh = () => {

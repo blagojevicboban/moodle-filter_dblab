@@ -138,8 +138,9 @@ const arrow = (a, b, curve) => {
  * @param {{nodes: Array<Object>, rels: Array<Object>}} graph Snapshot of the graph
  * @param {{nodes: Set<number>, rels: Set<number>}} marked What the last result returned
  * @param {string} caption Accessible name of the picture
+ * @param {{title: string, marked: string}} [texts] Heading of the text version and the note of a returned element
  */
-export const renderGraph = (host, graph, marked, caption) => {
+export const renderGraph = (host, graph, marked, caption, texts = null) => {
     host.textContent = '';
     if (!graph.nodes.length) {
         return;
@@ -203,4 +204,39 @@ export const renderGraph = (host, graph, marked, caption) => {
         svg.appendChild(g);
     }
     host.appendChild(svg);
+    if (texts) {
+        host.appendChild(describeGraph(graph, marked, texts, svg));
+    }
+};
+
+/**
+ * The graph as text for a screen reader: every node with its labels and properties, every relationship as
+ * (from)-[TYPE]->(to). Outside the sight, the picture refers to it.
+ *
+ * @param {{nodes: Array<Object>, rels: Array<Object>}} graph Snapshot of the graph
+ * @param {{nodes: Set<number>, rels: Set<number>}} marked What the last result returned
+ * @param {{title: string, marked: string}} texts Heading and the note of a returned element
+ * @param {SVGElement} svg The picture, gets aria-describedby
+ * @returns {HTMLElement}
+ */
+const describeGraph = (graph, marked, texts, svg) => {
+    const box = document.createElement('div');
+    box.className = 'visually-hidden sr-only';
+    box.id = `dblab-graph-text-${Math.random().toString(36).slice(2, 8)}`;
+    const name = new Map(graph.nodes.map((n) => [n.id, nodeCaption(n)]));
+    const heading = document.createElement('p');
+    heading.textContent = texts.title;
+    const list = document.createElement('ul');
+    const add = (text, hit) => {
+        const li = document.createElement('li');
+        li.textContent = hit ? `${text} (${texts.marked})` : text;
+        list.appendChild(li);
+    };
+    graph.nodes.forEach((n) => add(`${n.labels.map((l) => `:${l}`).join('')} ${JSON.stringify(n.props)}`.trim(),
+        marked.nodes.has(n.id)));
+    graph.rels.forEach((r) => add(`(${name.get(r.from) ?? r.from})-[:${r.type}]->(${name.get(r.to) ?? r.to})`,
+        marked.rels.has(r.id)));
+    box.append(heading, list);
+    svg.setAttribute('aria-describedby', box.id);
+    return box;
 };

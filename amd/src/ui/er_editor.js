@@ -24,7 +24,7 @@
 
 import {get_strings as getStrings} from 'core/str';
 import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model';
-import {renderSvg} from '../engine/er_svg';
+import {renderSvg, describeModel, fill} from '../engine/er_svg';
 import {downloadFile} from './download';
 import {h, buildForm} from './er_forms';
 import {PRESETS, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
@@ -37,7 +37,10 @@ const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_
     'ce_newrelationship', 'ce_generalization', 'ce_mode', 'ce_mode_children', 'ce_mode_single', 'ce_mode_concrete',
     'ce_sql', 'ce_problems', 'ce_problem_schema', 'ce_problem_duplicateid', 'ce_problem_duplicatename',
     'ce_problem_nokey', 'ce_problem_noowner', 'ce_problem_relationship', 'ce_problem_generalization', 'ce_notes',
-    'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace'];
+    'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace',
+    'ce_desc_disjoint', 'ce_desc_end', 'ce_desc_entity', 'ce_desc_generalization', 'ce_desc_identifying', 'ce_desc_noattrs',
+    'ce_desc_overlapping', 'ce_desc_relationship', 'ce_desc_summary', 'ce_desc_title', 'ce_desc_total', 'ce_desc_totalgen',
+    'ce_desc_weak'];
 
 const nextId = (prefix, model) => {
     const used = new Set([...model.entities, ...(model.relationships || []), ...(model.generalizations || [])].map((i) => i.id));
@@ -128,8 +131,23 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const task = h('p', {className: 'small mb-2'});
     const importInput = h('input', {type: 'file', accept: 'application/json,.json', className: 'd-none'});
 
+    // The picture is not readable for a screen reader: the same model as sentences, outside the sight.
+    const descId = `dblab-ce-desc-${Math.random().toString(36).slice(2, 8)}`;
+    const description = h('div', {className: 'visually-hidden sr-only', id: descId});
+    canvas.setAttribute('aria-describedby', descId);
+    const describe = () => {
+        const summary = fill(s.ce_desc_summary, {entities: model.entities.length,
+            relationships: (model.relationships || []).length, generalizations: (model.generalizations || []).length});
+        const svgNode = canvas.querySelector('svg');
+        if (svgNode) {
+            svgNode.setAttribute('aria-label', summary);
+        }
+        const items = describeModel(model, s).map((line) => h('li', {text: line}));
+        description.replaceChildren(h('p', {text: `${s.ce_desc_title}: ${summary}`}), h('ul', {}, ...items));
+    };
     const redraw = () => {
         canvas.innerHTML = renderSvg(model).svg;
+        describe();
         canvas.querySelectorAll('[data-kind]').forEach((node) => {
             const active = selected && node.dataset.kind === selected.kind && node.dataset.id === selected.id;
             node.classList.toggle('dblab-ce-selected', Boolean(active));
@@ -323,7 +341,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
     el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, readonly ? h('span') : presetSelect, task, importInput,
         h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
-            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas), side), result));
+            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas, description), side), result));
     const api = {
         getModel: () => model,
         setModel: (next) => {
