@@ -34,10 +34,10 @@ const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
 const {DATASETS, listDatasets} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/datasets.js')).href);
 const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets.js')).href);
 const {generateSqliteCreateTable, introspectDatabase} = await import(
-    pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlddl_sqlite.js')).href
+    pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlddl_sqlite-lazy.js')).href
 );
 const {buildQuerySteps} = await import(
-    pathToFileURL(path.join(repoRoot, 'amd/src/engine/query_stepper.js')).href
+    pathToFileURL(path.join(repoRoot, 'amd/src/engine/query_stepper-lazy.js')).href
 );
 
 const SQL = await initSqlJs({

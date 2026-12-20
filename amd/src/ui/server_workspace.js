@@ -23,8 +23,8 @@
 
 import Ajax from 'core/ajax';
 import {get_strings as getStrings} from 'core/str';
-import {buildRequest, interpretAnswer, parseResultSets} from '../engine/server_run';
-import {renderResultGrid, renderError} from './result_grid';
+import {buildRequest, interpretAnswer, parseResultSets} from '../engine/server_run-lazy';
+import {renderResultGrid, renderError} from './result_grid-lazy';
 
 const KEYS = ['mysqleditor', 'mysqlrun', 'mysqlrunning', 'mysqlbusy', 'mysqlnolanguage', 'mysqlnotconfigured',
     'mysqlratelimit', 'mysqltoolarge', 'mysqltime', 'mysqlunavailable', 'mysqlengine', 'runsql',

@@ -29,8 +29,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
 const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
-const {parseTests, runTests} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/db_tests.js')).href);
-const {openDatabase} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlite_runner.js')).href);
+const {parseTests, runTests} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/db_tests-lazy.js')).href);
+const {openDatabase} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlite_runner-lazy.js')).href);
 const SQL = await initSqlJs({locateFile: (file) => path.join(repoRoot, 'thirdparty/sqljs', file)});
 
 const GOOD = 'CREATE TABLE stavka (id INTEGER PRIMARY KEY, kolicina INTEGER CHECK (kolicina > 0));'

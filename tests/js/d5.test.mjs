@@ -27,7 +27,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const {pascal, csharpType, describeModel, generateClasses, buildQuery} =
-    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/orm.js')).href);
+    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/orm-lazy.js')).href);
 
 const schema = {
     tables: [

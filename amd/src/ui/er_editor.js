@@ -23,10 +23,10 @@
  */
 
 import {get_strings as getStrings} from 'core/str';
-import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model';
-import {renderSvg, describeModel, fill, navigateIndex, moveDelta} from '../engine/er_svg';
-import {downloadFile} from './download';
-import {h, buildForm} from './er_forms';
+import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model-lazy';
+import {renderSvg, describeModel, fill, navigateIndex, moveDelta} from '../engine/er_svg-lazy';
+import {downloadFile} from './download-lazy';
+import {h, buildForm} from './er_forms-lazy';
 import {PRESETS, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
 
 const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',

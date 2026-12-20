@@ -26,7 +26,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const {KvDatabase, splitArgs} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/kv_engine.js')).href);
+const {KvDatabase, splitArgs} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/kv_engine-lazy.js')).href);
 
 const out = (db, text) => db.run(text).map((r) => (r.kind === 'error' ? `(error) ${r.message}` : r.text));
 

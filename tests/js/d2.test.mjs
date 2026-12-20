@@ -27,7 +27,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const {buildRequest, interpretAnswer, parseResultSets, MAX_PROGRAM} =
-    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/server_run.js')).href);
+    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/server_run-lazy.js')).href);
 
 test('the setup goes in front of the code of the student', () => {
     const request = buildRequest(7, 'CREATE TABLE t (id INT);\nINSERT INTO t VALUES (1);\n', ' SELECT * FROM t; ');

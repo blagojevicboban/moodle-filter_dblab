@@ -33,10 +33,10 @@ const load = (file) => import(pathToFileURL(path.join(repoRoot, 'amd/src', file)
 
 const {DATASETS} = await load('datasets.js');
 const {getPreset} = await load('presets.js');
-const {openDatabase} = await load('engine/sqlite_runner.js');
-const {explainScript, stripLeadingComments} = await load('engine/query_plan.js');
-const {dumpSql, isSqliteFile} = await load('engine/backup.js');
-const {introspectDatabase} = await load('engine/sqlddl_sqlite.js');
+const {openDatabase} = await load('engine/sqlite_runner-lazy.js');
+const {explainScript, stripLeadingComments} = await load('engine/query_plan-lazy.js');
+const {dumpSql, isSqliteFile} = await load('engine/backup-lazy.js');
+const {introspectDatabase} = await load('engine/sqlddl_sqlite-lazy.js');
 
 const SQL = await initSqlJs({locateFile: (file) => path.join(repoRoot, 'thirdparty/sqljs', file)});
 

@@ -2,6 +2,10 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.7.1 - 2026-12-20
+
+- Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.
+
 ## [1.7.0] - 2026-12-13
 
 ### Added

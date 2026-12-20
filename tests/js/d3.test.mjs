@@ -30,8 +30,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const require = createRequire(import.meta.url);
 const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
 const {checkModel, translate, identifier, normalizeName} =
-    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/er_model.js')).href);
-const {openDatabase} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlite_runner.js')).href);
+    await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/er_model-lazy.js')).href);
+const {openDatabase} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlite_runner-lazy.js')).href);
 const SQL = await initSqlJs({locateFile: (file) => path.join(repoRoot, 'thirdparty/sqljs', file)});
 
 const attr = (name, extra = {}) => ({name, ...extra});
@@ -160,7 +160,7 @@ test('a relationship of three entities has a table with the three keys', () => {
     assert.deepEqual(table.primaryKey, ['ucenik_jmbg', 'predmet_sifra', 'odeljenje_id']);
 });
 
-const {renderSvg, layout} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/er_svg.js')).href);
+const {renderSvg, layout} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/er_svg-lazy.js')).href);
 
 test('the drawing gives a place to every element and marks keys, weak entities and total participation', () => {
     const model = school();

@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {describeModel, navigateIndex, moveDelta} from '../../amd/src/engine/er_svg.js';
+import {describeModel, navigateIndex, moveDelta} from '../../amd/src/engine/er_svg-lazy.js';
 
 const s = {
     ce_key: 'Key', ce_multi: 'Multivalued', ce_derived: 'Derived',

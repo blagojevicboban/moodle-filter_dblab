@@ -30,7 +30,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const load = (f) => import(pathToFileURL(path.join(repoRoot, 'amd/src', f)).href);
 const {NOSQL_DATASETS, NOSQL_MODELS} = await load('nosql_datasets.js');
 const {NOSQL_PRESETS} = await load('nosql_presets.js');
-const {createNosql} = await load('engine/nosql/nosql_database.js');
+const {createNosql} = await load('engine/nosql/nosql_database-lazy.js');
 
 test('every dataset loads without an error', () => {
     for (const ds of Object.values(NOSQL_DATASETS)) {

@@ -33,7 +33,7 @@ const load = (file) => import(pathToFileURL(path.join(repoRoot, 'amd/src', file)
 
 const {DATASETS} = await load('datasets.js');
 const {getPreset} = await load('presets.js');
-const {openDatabase} = await load('engine/sqlite_runner.js');
+const {openDatabase} = await load('engine/sqlite_runner-lazy.js');
 const {evaluate, fromSql, parseExpressions} = await load('engine/relalg.js');
 const fd = await load('engine/normalize.js');
 

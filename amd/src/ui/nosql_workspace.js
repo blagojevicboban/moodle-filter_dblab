@@ -24,17 +24,17 @@
 
 import {getStrings} from 'core/str';
 import Templates from 'core/templates';
-import {createNosql} from '../engine/nosql/nosql_database';
-import {format} from '../engine/nosql/values';
-import {formatCell} from '../engine/nosql/graph_engine';
+import {createNosql} from '../engine/nosql/nosql_database-lazy';
+import {format} from '../engine/nosql/values-lazy';
+import {formatCell} from '../engine/nosql/graph_engine-lazy';
 import {NOSQL_DATASETS, NOSQL_MODELS, listNosqlDatasets} from '../nosql_datasets';
 import {NOSQL_PRESETS, nosqlPresetsOf, nosqlPresetTitleKey} from '../nosql_presets';
-import {renderResultGrid, renderError} from './result_grid';
-import {renderGraph} from './graph_view';
-import {attachAutocomplete} from './autocomplete';
-import {nosqlComplete, completionSummary} from './nosql_complete';
-import {fullscreenButton} from '../fullscreen';
-import {themeButton} from '../theme';
+import {renderResultGrid, renderError} from './result_grid-lazy';
+import {renderGraph} from './graph_view-lazy';
+import {attachAutocomplete} from './autocomplete-lazy';
+import {nosqlComplete, completionSummary} from './nosql_complete-lazy';
+import {fullscreenButton} from '../fullscreen-lazy';
+import {themeButton} from '../theme-lazy';
 
 const BASE_KEYS = [
     'executedin', 'exitfullscreen', 'fullscreen', 'exportcsv', 'queryok', 'rows', 'truncated', 'theme_contrast', 'theme_dark',

@@ -27,8 +27,8 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const {nosqlComplete, completionSummary, REDIS_COMMANDS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/ui/nosql_complete.js')).href);
-const {createNosql} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/nosql_database.js')).href);
+const {nosqlComplete, completionSummary, REDIS_COMMANDS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/ui/nosql_complete-lazy.js')).href);
+const {createNosql} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/nosql_database-lazy.js')).href);
 
 const labels = (r) => r.items.map((i) => i.label);
 const at = (model, summary, text) => nosqlComplete(model, summary, text, text.length);
@@ -74,7 +74,7 @@ test('kv: commands at the start of a line, keys later', () => {
 });
 
 test('kv: every command of the engine is offered', () => {
-    const source = fs.readFileSync(path.join(repoRoot, 'amd/src/engine/nosql/kv_engine.js'), 'utf8');
+    const source = fs.readFileSync(path.join(repoRoot, 'amd/src/engine/nosql/kv_engine-lazy.js'), 'utf8');
     const names = [...source.matchAll(/^ {4}([A-Z]+): \[/gm)].map((m) => m[1]);
     assert.ok(names.length > 60);
     assert.deepEqual([...REDIS_COMMANDS].sort(), [...names].sort());

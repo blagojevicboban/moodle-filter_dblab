@@ -26,7 +26,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const {GraphDatabase, formatCell} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/graph_engine.js')).href);
+const {GraphDatabase, formatCell} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql/graph_engine-lazy.js')).href);
 
 const SEED = `
 CREATE (ana:Osoba {ime: 'Ana', godine: 30}), (marko:Osoba {ime: 'Marko', godine: 25}),

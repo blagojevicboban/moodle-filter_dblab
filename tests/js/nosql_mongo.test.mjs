@@ -27,8 +27,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const load = (f) => import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/nosql', f)).href);
-const {MongoDatabase} = await load('mongo_engine.js');
-const {format} = await load('values.js');
+const {MongoDatabase} = await load('mongo_engine-lazy.js');
+const {format} = await load('values-lazy.js');
 
 const SEED = `
 db.users.insertMany([

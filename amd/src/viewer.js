@@ -26,7 +26,7 @@ import {mountWorkspace} from './ui/workspace';
 import {mountServerWorkspace} from './ui/server_workspace';
 import {mountErEditor} from './ui/er_editor';
 import {mountNosqlWorkspace} from './ui/nosql_workspace';
-import {attach} from './classlive';
+import {attach} from './classlive-lazy';
 
 /**
  * Parse the JSON configuration attached to a DBLab container.
