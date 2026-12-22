@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {DATASETS_EN} from './datasets_en';
+
 export const DATASETS = {
     skola: {
         id: 'skola',
@@ -339,17 +341,35 @@ INSERT INTO pregledi (pacijent_id, lekar_id, datum, dijagnoza, cena) VALUES
     },
 };
 
-/**
- * Resolve a built-in dataset by id, defaulting to skola when unknown.
- *
- * @param {string} id Dataset identifier
- * @returns {{id: string, nameKey: string, sql: string}}
- */
-export const getDataset = (id) => DATASETS[id] || DATASETS.skola;
+DATASETS_EN.forEach((dataset) => {
+    DATASETS[dataset.id] = dataset;
+});
+
+/** The dataset of a block which names none, by the language of the sample data. */
+export const DEFAULT_DATASETS = {en: 'school', sr: 'skola'};
 
 /**
- * List all available built-in datasets.
+ * The language of the names and data of a dataset.
  *
+ * @param {Object} dataset A dataset
+ * @returns {string} "en" or "sr"
+ */
+export const datasetLang = (dataset) => dataset?.lang || 'sr';
+
+/**
+ * Resolve a built-in dataset by id, defaulting to the one of the language when unknown.
+ *
+ * @param {string} id Dataset identifier
+ * @param {string} [lang] Language of the sample data of the site
+ * @returns {{id: string, nameKey: string, sql: string}}
+ */
+export const getDataset = (id, lang = 'sr') => DATASETS[id] || DATASETS[DEFAULT_DATASETS[lang] || 'skola'];
+
+/**
+ * List all available built-in datasets, those of one language first.
+ *
+ * @param {string} [lang] Language of the sample data listed first
  * @returns {Array<{id: string, nameKey: string, sql: string}>}
  */
-export const listDatasets = () => Object.values(DATASETS);
+export const listDatasets = (lang = 'en') => Object.values(DATASETS)
+    .sort((a, b) => Number(datasetLang(a) !== lang) - Number(datasetLang(b) !== lang));

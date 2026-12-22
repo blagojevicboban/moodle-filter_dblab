@@ -52,7 +52,7 @@ let cachedStrings = null;
 
 const loadStrings = async() => {
     if (!cachedStrings) {
-        const keys = [...BASE_KEYS, ...Object.values(NOSQL_DATASETS).map((d) => d.nameKey),
+        const keys = [...BASE_KEYS, 'datalang_en', 'datalang_sr', ...Object.values(NOSQL_DATASETS).map((d) => d.nameKey),
             ...NOSQL_PRESETS.map((p) => nosqlPresetTitleKey(p.id))];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
         cachedStrings = {};
@@ -219,11 +219,14 @@ const renderOne = (block, r, model, strings, maxRows) => {
 export const mountNosqlWorkspace = async(el, cfg) => {
     const strings = await loadStrings();
     const model = NOSQL_MODELS.includes(cfg.model) ? cfg.model : 'document';
-    const datasets = listNosqlDatasets(model);
+    const datalang = cfg.datalang || 'en';
+    const datasets = listNosqlDatasets(model, datalang);
     const first = datasets.find((d) => d.id === cfg.dataset) ?? datasets[0];
     const isReadonly = cfg.mode === 'readonly';
     const maxRows = cfg.ui?.maxRows || 100;
-    const presets = nosqlPresetsOf(model);
+    // The examples follow the data of the block, not the setting of the site.
+    const sampleLang = first.lang || 'sr';
+    const presets = nosqlPresetsOf(model, sampleLang);
     const starterText = cfg.starterSql ?? cfg.sql ?? presets.find((p) => p.dataset === first.id)?.text ?? '';
     const id = `dblab-nosql-${++seq}`;
 
@@ -237,7 +240,9 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         showSchemaTree: cfg.ui?.showSchemaTree !== false,
         schemaTitle: strings[{kv: 'nosql_keys', graph: 'nosql_labels'}[model] ?? 'nosql_collections'],
         showGraph: model === 'graph' && cfg.ui?.showGraph !== false,
-        datasets: datasets.map((d) => ({id: d.id, label: strings[d.nameKey], selected: d.id === first.id})),
+        datasets: listNosqlDatasets(model, sampleLang).map((d) => ({id: d.id, selected: d.id === first.id,
+            label: (d.lang || 'sr') === sampleLang ? strings[d.nameKey] :
+                `${strings[d.nameKey]} (${strings[`datalang_${d.lang || 'sr'}`]})`})),
         presets: presets.map((p) => ({id: p.id, label: strings[nosqlPresetTitleKey(p.id)]})),
     });
     Templates.replaceNodeContents(el, html, js);

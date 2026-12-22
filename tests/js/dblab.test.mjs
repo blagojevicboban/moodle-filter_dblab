@@ -60,7 +60,7 @@ const wrapDb = (seedSql) => {
 
 test('all 6 built-in datasets load with foreign keys enabled and pass introspection', () => {
     const all = listDatasets();
-    assert.equal(all.length, 6);
+    assert.equal(all.length, 12);
     for (const ds of all) {
         const db = wrapDb(ds.sql);
         const schema = introspectDatabase(db);
@@ -75,7 +75,7 @@ test('all 6 built-in datasets load with foreign keys enabled and pass introspect
 
 test('all 42 presets of the SQL workspace are known and the SQL ones return non-empty results', () => {
     // The presets of the ER editor (language er) have their own test in d3.test.mjs.
-    assert.equal(PRESETS.filter((p) => p.language !== 'er').length, 42);
+    assert.equal(PRESETS.filter((p) => p.language !== 'er' && p.lang !== 'en').length, 42);
     // The algebra and normalisation presets are run in d4.test.mjs.
     for (const preset of PRESETS.filter((p) => !p.language)) {
         const ds = DATASETS[preset.dataset];

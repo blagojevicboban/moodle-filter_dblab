@@ -2,6 +2,12 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.8.0 - 2026-12-22
+
+### Added
+- English sample data: every built-in database (SQLite and non-relational) and every example now exists with English table names, column names, data and comments, beside the Serbian one.
+- Setting **Language of the sample databases** (`filter_dblab/datalang`): English on a new site, kept Serbian on an upgraded one. Blocks and questions which name a dataset keep it.
+
 ## 1.7.1 - 2026-12-20
 
 - Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.

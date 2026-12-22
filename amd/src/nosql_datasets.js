@@ -22,6 +22,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {NOSQL_DATASETS_EN} from './nosql_datasets_en';
+
 export const NOSQL_MODELS = ['document', 'kv', 'graph'];
 
 const DATASET_LIST = [
@@ -199,7 +201,7 @@ SET zaliha:slusalice 60`,
     },
 ];
 
-export const NOSQL_DATASETS = Object.fromEntries(DATASET_LIST.map((d) => [d.id, d]));
+export const NOSQL_DATASETS = Object.fromEntries([...DATASET_LIST, ...NOSQL_DATASETS_EN].map((d) => [d.id, d]));
 
 /**
  * @param {string} id Dataset id
@@ -209,6 +211,8 @@ export const getNosqlDataset = (id) => NOSQL_DATASETS[id] || null;
 
 /**
  * @param {string} model "document", "kv" or "graph"
+ * @param {string} [lang] Language of the sample data listed first
  * @returns {Array<Object>} The datasets of the model
  */
-export const listNosqlDatasets = (model) => Object.values(NOSQL_DATASETS).filter((d) => d.model === model);
+export const listNosqlDatasets = (model, lang = 'en') => Object.values(NOSQL_DATASETS).filter((d) => d.model === model)
+    .sort((a, b) => Number((a.lang || 'sr') !== lang) - Number((b.lang || 'sr') !== lang));

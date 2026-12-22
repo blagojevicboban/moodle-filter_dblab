@@ -30,8 +30,8 @@ import {explainScript} from '../engine/query_plan-lazy';
 import {evaluate, fromSql} from '../engine/relalg';
 import {parseProblem} from '../engine/normalize';
 import {dumpSql, isSqliteFile, MAX_IMPORT_BYTES} from '../engine/backup-lazy';
-import {getDataset, listDatasets} from '../datasets';
-import {PRESETS, PRESET_GROUPS, getPreset, presetStringKeys, presetTitleKey} from '../presets';
+import {datasetLang, getDataset, listDatasets} from '../datasets';
+import {PRESETS, PRESET_GROUPS, getPreset, presetStringKeys, presetTitleKey, presetsOfLang} from '../presets';
 import {renderError, renderResultGrid} from './result_grid-lazy';
 import {renderPlans} from './plan_view-lazy';
 import {renderOrm} from './orm_view-lazy';
@@ -45,7 +45,7 @@ import {fullscreenButton} from '../fullscreen-lazy';
 import {themeButton} from '../theme-lazy';
 
 const LANGUAGES = ['sql', 'ra', 'fd'];
-const DEFAULT_SQL = 'SELECT * FROM ucenici LIMIT 10;';
+const DEFAULT_SQL = {en: 'SELECT * FROM students LIMIT 10;', sr: 'SELECT * FROM ucenici LIMIT 10;'};
 
 let seq = 0;
 let cachedStrings = null;
@@ -70,7 +70,7 @@ const loadStrings = async() => {
             'ormclasses', 'ormcolumn', 'ormdesc', 'ormerr_condition', 'ormerr_include', 'ormerr_order', 'ormerr_table',
             'ormerr_value', 'ormnavigations', 'ormnplus', 'ormoperator', 'ormorder', 'ormquery', 'ormtable', 'ormvalue',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'planstatement', 'plansteps', 'plantemp',
-            'presetgroup_bp2', 'presetgroup_bp3', 'presetselect', 'queryok',
+            'datalang_en', 'datalang_sr', 'presetgroup_bp2', 'presetgroup_bp3', 'presetselect', 'queryok',
             'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
             'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
             'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor',
@@ -241,7 +241,9 @@ const loadErDiagramClass = () => new Promise((resolve, reject) => {
 export const mountWorkspace = async(el, cfg, sqljsBase) => {
     const strings = await loadStrings();
     const id = `dblab-${++seq}`;
-    const activeDataset = getDataset(cfg.dataset || 'skola');
+    const activeDataset = getDataset(cfg.dataset, cfg.datalang || 'en');
+    // The names in the examples and in the first query follow the data of the block, not the setting of the site.
+    const sampleLang = datasetLang(activeDataset);
     const isReadonly = cfg.mode === 'readonly';
     const isErOnly = cfg.mode === 'er-only';
     const showSchemaTree = cfg.ui?.showSchemaTree !== false;
@@ -258,12 +260,13 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     // Writing SQL as algebra needs the SQL editor, so an exercise limited to the algebra does not offer it.
     const allowFromSql = languages.includes('sql') && languages.includes('ra');
 
-    const datasetOptions = listDatasets().map((d) => ({
+    const datasetOptions = listDatasets(sampleLang).map((d) => ({
         id: d.id,
-        label: strings[d.nameKey] || d.id,
+        label: datasetLang(d) === sampleLang ? strings[d.nameKey] || d.id :
+            `${strings[d.nameKey] || d.id} (${strings[`datalang_${datasetLang(d)}`]})`,
         selected: d.id === activeDataset.id,
     }));
-    const presetOptions = PRESETS.filter((p) => languages.includes(p.language || 'sql')).map((p) => ({
+    const presetOptions = presetsOfLang(sampleLang).filter((p) => languages.includes(p.language || 'sql')).map((p) => ({
         id: p.id,
         label: strings[presetTitleKey(p.id)],
     }));
@@ -275,7 +278,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
 
     const {html, js} = await Templates.renderForPromise('filter_dblab/workspace', {
         id,
-        starterSql: cfg.starterSql || (startLanguage === 'sql' ? DEFAULT_SQL : ''),
+        starterSql: cfg.starterSql || (startLanguage === 'sql' ? DEFAULT_SQL[sampleLang] : ''),
         showLanguages: languages.length > 1,
         languages: languages.map((l) => ({id: l, [l]: true, selected: l === startLanguage})),
         allowAlgebra: languages.includes('ra'),
@@ -615,7 +618,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     });
     el.querySelector('[data-action="from-sql"]')?.addEventListener('click', () => {
         try {
-            setEditor(fromSql(texts.sql ?? cfg.starterSql ?? DEFAULT_SQL));
+            setEditor(fromSql(texts.sql ?? cfg.starterSql ?? DEFAULT_SQL[sampleLang]));
             runQuery();
         } catch (err) {
             showEngineError(err, 'raerr');

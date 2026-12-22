@@ -69,5 +69,12 @@ function xmldb_filter_dblab_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026120700, 'filter', 'dblab');
     }
+    if ($oldversion < 2026122200) {
+        // Sites which already have content keep the Serbian sample data as their default, new ones get English.
+        if (get_config('filter_dblab', 'datalang') === false) {
+            set_config('datalang', 'sr', 'filter_dblab');
+        }
+        upgrade_plugin_savepoint(true, 2026122200, 'filter', 'dblab');
+    }
     return true;
 }

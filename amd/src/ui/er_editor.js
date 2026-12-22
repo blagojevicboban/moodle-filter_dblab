@@ -27,7 +27,7 @@ import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_
 import {renderSvg, describeModel, fill, navigateIndex, moveDelta} from '../engine/er_svg-lazy';
 import {downloadFile} from './download-lazy';
 import {h, buildForm} from './er_forms-lazy';
-import {PRESETS, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
+import {presetsOfLang, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets';
 
 const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',
     'ce_exportjson', 'ce_importjson', 'ce_elements', 'ce_name', 'ce_weak', 'ce_identifiedby', 'ce_attributes',
@@ -363,11 +363,12 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const presetSelect = h('select', {className: 'form-select form-select-sm w-auto'});
     presetSelect.setAttribute('aria-label', s.ce_presets);
     presetSelect.append(h('option', {value: '', text: s.ce_presetchoose}));
-    PRESETS.filter((p) => p.language === 'er').forEach((p) => {
+    const presets = presetsOfLang(cfg.datalang || 'en');
+        presets.filter((p) => p.language === 'er').forEach((p) => {
         presetSelect.append(h('option', {value: p.id, text: s[presetTitleKey(p.id)]}));
     });
     presetSelect.addEventListener('change', () => {
-        const preset = PRESETS.find((p) => p.id === presetSelect.value);
+        const preset = presets.find((p) => p.id === presetSelect.value);
         // A confirmation is needed before the work in the editor is replaced.
         // eslint-disable-next-line no-alert
         if (preset && (!model.entities.length || window.confirm(s.ce_confirmreplace))) {

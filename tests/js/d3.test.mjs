@@ -196,7 +196,7 @@ const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/preset
 
 test('the ER presets are models which can be translated, and no SQL workspace offers them', () => {
     const presets = PRESETS.filter((p) => p.language === 'er');
-    assert.equal(presets.length, 7);
+    assert.equal(presets.length, 14);
     for (const preset of presets) {
         assert.deepEqual(checkModel(preset.model), [], preset.id);
         for (const generalization of ['children', 'single', 'concrete']) {
@@ -218,5 +218,5 @@ test('every preset has a title, and every ER preset a task, in the three languag
             assert.ok(m && m[1].length > 8, `${lang}: ${key}`);
         }
     }
-    assert.equal(presetStringKeys().length, PRESETS.length + 7);
+    assert.equal(presetStringKeys().length, PRESETS.filter((p) => p.lang !== 'en').length + 7);
 });

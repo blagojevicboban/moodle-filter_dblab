@@ -58,6 +58,7 @@ class text_filter extends \core_filters\text_filter {
             'sqljsBase' => $sqljsbase,
             'contextid' => $this->context->id,
             'work' => $work,
+            'datalang' => get_config('filter_dblab', 'datalang') === 'sr' ? 'sr' : 'en',
         ]]);
         return $text;
     }

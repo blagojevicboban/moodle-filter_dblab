@@ -40,6 +40,13 @@ Zero-install, 100% client-side SQLite WebAssembly (`sql.js`) database sandbox an
 |---|
 | ![DBLab graph](docs/screenshots/11-nosql-graph.png) |
 
+## Sample data in English or Serbian
+
+Every built-in database and example comes in two versions: English (`school`, `library`, `store`, ...) and Serbian
+(`skola`, `biblioteka`, `prodavnica`, ...). *Site administration > Plugins > Filters > DBLab* chooses which one is offered
+first and used by a block which names no dataset: English on a new site, Serbian on a site upgraded from an older version.
+The English files are generated from the Serbian ones by `devtools/gen-dblab-en.mjs`.
+
 ## Indexes, transactions, ORM, unit tests and backups
 
 - **Query plan** shows `EXPLAIN QUERY PLAN` of every query in the editor as a tree, marking full scans, index searches

@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {PRESETS_EN} from './presets_en';
+
 export const PRESETS = [
     {
         id: 'skola_select_where',
@@ -616,6 +618,8 @@ PRESETS.forEach((preset) => {
     preset.group = preset.group || (preset.language === 'er' || BP2.has(preset.id) ? 'bp2' : 'bp3');
 });
 
+PRESETS.push(...PRESETS_EN);
+
 /** Groups of presets, in the order they are listed. */
 export const PRESET_GROUPS = ['bp2', 'bp3'];
 
@@ -633,7 +637,7 @@ export const getPreset = (id) => PRESETS.find((p) => p.id === id) || null;
  * @param {string} id Preset id
  * @returns {string}
  */
-export const presetTitleKey = (id) => `preset_${id}`;
+export const presetTitleKey = (id) => `preset_${id.replace(/^en_/, '')}`;
 
 /**
  * Key of the language string with the task of an ER preset.
@@ -641,12 +645,18 @@ export const presetTitleKey = (id) => `preset_${id}`;
  * @param {string} id Preset id
  * @returns {string}
  */
-export const presetTaskKey = (id) => `presettask_${id}`;
+export const presetTaskKey = (id) => `presettask_${id.replace(/^en_/, '')}`;
 
 /**
  * Keys of the language strings of the presets: the title of every preset and the task of every ER preset.
  *
  * @returns {string[]}
  */
-export const presetStringKeys = () => PRESETS.flatMap((p) => (p.language === 'er' ?
-    [presetTitleKey(p.id), presetTaskKey(p.id)] : [presetTitleKey(p.id)]));
+export const presetStringKeys = () => [...new Set(PRESETS.flatMap((p) => (p.language === 'er' ?
+    [presetTitleKey(p.id), presetTaskKey(p.id)] : [presetTitleKey(p.id)])))];
+
+/**
+ * @param {string} lang "en" or "sr"
+ * @returns {Object[]} The presets whose sample data is in this language
+ */
+export const presetsOfLang = (lang) => PRESETS.filter((p) => (p.lang || 'sr') === lang);

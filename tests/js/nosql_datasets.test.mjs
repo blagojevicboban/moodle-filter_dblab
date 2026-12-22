@@ -43,7 +43,7 @@ test('every dataset loads without an error', () => {
 });
 
 test('every preset runs on its dataset without an error (except the ones that show an error on purpose)', () => {
-    const onPurpose = ['doc_index'];
+    const onPurpose = ['doc_index', 'en_doc_index'];
     for (const preset of NOSQL_PRESETS) {
         const ds = NOSQL_DATASETS[preset.dataset];
         assert.ok(ds, `${preset.id}: dataset ${preset.dataset}`);

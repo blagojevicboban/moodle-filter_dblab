@@ -23,6 +23,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {NOSQL_PRESETS_EN} from './nosql_presets_en';
+
 export const NOSQL_PRESETS = [
     // Documents.
     {id: 'doc_find', model: 'document', dataset: 'skola_doc', text: `// Svi ucenici iz Beograda, samo ime i prezime
@@ -182,6 +184,8 @@ RETURN a.ime AS grad_a, b.ime AS grad_b, r.km AS km
 ORDER BY km DESC`},
 ];
 
+NOSQL_PRESETS.push(...NOSQL_PRESETS_EN);
+
 /**
  * @param {string} id Preset id
  * @returns {Object|null} The preset, or null
@@ -190,12 +194,14 @@ export const getNosqlPreset = (id) => NOSQL_PRESETS.find((p) => p.id === id) || 
 
 /**
  * @param {string} model "document", "kv" or "graph"
+ * @param {string} [lang] "en" or "sr", or nothing for both
  * @returns {Array<Object>} The presets of the model
  */
-export const nosqlPresetsOf = (model) => NOSQL_PRESETS.filter((p) => p.model === model);
+export const nosqlPresetsOf = (model, lang = null) => NOSQL_PRESETS
+    .filter((p) => p.model === model && (!lang || (p.lang || 'sr') === lang));
 
 /**
  * @param {string} id Preset id
  * @returns {string} Key of the language string with the title
  */
-export const nosqlPresetTitleKey = (id) => `nosqlpreset_${id}`;
+export const nosqlPresetTitleKey = (id) => `nosqlpreset_${id.replace(/^en_/, '')}`;

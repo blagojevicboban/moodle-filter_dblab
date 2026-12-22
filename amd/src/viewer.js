@@ -99,6 +99,7 @@ const copyMounter = (cfg, sqljsBase, contextid) => (element, json) => {
  * @param {Object} [options={}] Configuration passed from PHP filter
  * @param {string} [options.sqljsBase] Base URL for sql.js WASM files
  * @param {number} [options.contextid] Context of the page, for the exercises that run on the CodeLab runner
+ * @param {string} [options.datalang] Language of the sample data of the site, "en" or "sr"
  * @param {Object} [options.work] The class view and follow the teacher: {contextid, share, view, broadcast, follow}
  */
 export const init = (options = {}) => {
@@ -111,7 +112,7 @@ export const init = (options = {}) => {
             return;
         }
         el.dataset.dblabMounted = '1';
-        const cfg = readConfig(el);
+        const cfg = {...readConfig(el), datalang: options.datalang === 'sr' ? 'sr' : 'en'};
         mountOne(el, cfg, sqljsBase, contextid).then((adapter) => {
             // A workspace which only shows a model or a script (no editor) has no work to share.
             if (work && work.contextid && adapter && adapter.getState) {
