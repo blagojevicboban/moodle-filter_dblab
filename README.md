@@ -1,5 +1,7 @@
 # DBLab Viewer Filter (`filter_dblab`)
 
+**Website:** [DBLab on CodeLab Edu](https://codelabedu.com/sqlite-database-lab-moodle) · [playground](https://codelabedu.com/play-dblab) · [free question packs](https://codelabedu.com/packs)
+
 [![Moodle Plugin CI](https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml/badge.svg)](https://github.com/blagojevicboban/moodle-filter_dblab/actions/workflows/ci.yml)
 ![Moodle 4.5 - 5.3](https://img.shields.io/badge/Moodle-4.5%20--%205.3-orange)
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
