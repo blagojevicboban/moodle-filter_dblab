@@ -118,3 +118,12 @@ workspaces and the ER editor. Capabilities: `filter/dblab:sharework`, `filter/db
 
 - Moodle 4.5 to 5.3, PHP 8.2+
 - No external runner or CDN required (`sql.js` 1.17.0 / SQLite 3.54.1 is bundled in `thirdparty/sqljs/`)
+
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
