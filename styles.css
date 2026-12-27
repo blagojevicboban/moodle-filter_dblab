@@ -683,15 +683,131 @@ html.dblab-noscroll body {
     margin-bottom: .15rem;
 }
 
-/* Colour themes (filter_dblab/theme): dark and high contrast turn the colours of the workspace round. */
+/* Colour themes (filter_dblab/theme-lazy): native dark and high-contrast palettes without filter: invert. */
 .dblab-workspace[data-labtheme="vs-dark"] {
-    background-color: #fff;
-    filter: invert(0.92) hue-rotate(180deg);
+    --bs-body-bg: #1e1e1e;
+    --bs-body-color: #e6e6e6;
+    --bs-tertiary-bg: #252526;
+    --bs-secondary-bg: #2d2d30;
+    --bs-border-color: #3e3e42;
+    --bs-primary-bg-subtle: #1d3557;
+    background-color: #1e1e1e;
+    color: #e6e6e6;
+    border-color: #3e3e42;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .card-header,
+.dblab-workspace[data-labtheme="vs-dark"] .bg-light,
+.dblab-workspace[data-labtheme="vs-dark"] .bg-body-tertiary {
+    background-color: #252526 !important;
+    color: #e6e6e6;
+    border-color: #3e3e42;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .bg-white,
+.dblab-workspace[data-labtheme="vs-dark"] .form-control,
+.dblab-workspace[data-labtheme="vs-dark"] .form-select {
+    background-color: #1e1e1e;
+    color: #e6e6e6;
+    border-color: #46464a;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .tiny_codelab-er-canvas,
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas {
+    background-color: #18181b;
+    border-color: #3e3e42;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .tiny_codelab-er-lint {
+    background-color: #3b2f13;
+    border-color: #d97706;
+    color: #fde68a;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas .er-shape {
+    fill: #252526;
+    stroke: #d4d4d8;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas .er-link {
+    stroke: #d4d4d8;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas text {
+    fill: #f4f4f5;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas .er-card {
+    fill: #f87171;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas .dblab-ce-selected > .er-shape,
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-ce-canvas .dblab-ce-selected .er-shape {
+    stroke: #60a5fa;
 }
 
 .dblab-workspace[data-labtheme="hc-black"] {
-    background-color: #fff;
-    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+    --bs-body-bg: #000;
+    --bs-body-color: #fff;
+    --bs-tertiary-bg: #0a0a0a;
+    --bs-secondary-bg: #141414;
+    --bs-border-color: #fff;
+    --bs-primary-bg-subtle: #003366;
+    background-color: #000;
+    color: #fff;
+    border-color: #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .card-header,
+.dblab-workspace[data-labtheme="hc-black"] .bg-light,
+.dblab-workspace[data-labtheme="hc-black"] .bg-body-tertiary {
+    background-color: #000 !important;
+    color: #fff;
+    border-color: #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .bg-white,
+.dblab-workspace[data-labtheme="hc-black"] .form-control,
+.dblab-workspace[data-labtheme="hc-black"] .form-select {
+    background-color: #000;
+    color: #fff;
+    border: 1.5px solid #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .tiny_codelab-er-canvas,
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas {
+    background-color: #000;
+    border: 1.5px solid #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .tiny_codelab-er-lint {
+    background-color: #000;
+    border: 2px solid #ffd43b;
+    color: #ffd43b;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas .er-shape {
+    fill: #000;
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas .er-link {
+    stroke: #fff;
+    stroke-width: 1.8;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas text {
+    fill: #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas .er-card {
+    fill: #ffd43b;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas .dblab-ce-selected > .er-shape,
+.dblab-workspace[data-labtheme="hc-black"] .dblab-ce-canvas .dblab-ce-selected .er-shape {
+    stroke: #ffd43b;
 }
 
 .dblab-ce-canvas {

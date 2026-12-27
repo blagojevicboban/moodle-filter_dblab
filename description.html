@@ -8,10 +8,11 @@
 
 <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
 
-<p><strong>What's new in 1.8.0</strong></p>
+<p><strong>What's new in 1.9.0</strong></p>
 <ul>
-<li><strong>English sample databases:</strong> all 6 SQLite and 9 non-relational databases and every example now come with English table names, data and comments, beside the Serbian ones.</li>
-<li><strong>Language setting:</strong> the site chooses which version is offered first. English on a new site; an upgraded site stays on Serbian until you change it.</li>
+<li><strong>Faster pages site-wide:</strong> workspaces, engines, datasets, presets and ER/DDL modules are now lazy-loaded, removing over 270 KB from Moodle's global <code>first.js</code>.</li>
+<li><strong>Native dark &amp; high-contrast themes:</strong> crisp CSS variable palettes and Bootstrap dark mode without <code>filter: invert</code> colour distortion.</li>
+<li><strong>NoSQL upgrades:</strong> MongoDB positional <code>$</code> updates, <code>$lookup</code> with <code>pipeline</code>/<code>let</code>, <code>$graphLookup</code>, and Cypher <code>shortestPath</code> / <code>allShortestPaths</code> with <code>nodes()</code>, <code>relationships()</code> and <code>length()</code>.</li>
 </ul>
 
 <p><strong>Key features</strong></p>
@@ -28,10 +29,14 @@
 
 <p><strong>The DBLab plugins</strong></p>
 <ul>
-<li><strong>DBLab Viewer</strong> (<code>filter_dblab</code>) &#8212; renders interactive SQLite, MariaDB/MySQL and conceptual ER labs in Moodle content <em>(this plugin)</em>.</li>
+<li><strong>DBLab Viewer</strong> (<code>filter_dblab</code>) &#8212; renders interactive SQLite, MariaDB/MySQL, NoSQL and conceptual ER labs in Moodle content <em>(this plugin)</em>.</li>
 <li><strong>DBLab for TinyMCE</strong> (<code>tiny_dblab</code>) &#8212; TinyMCE dialog to insert and edit DBLab blocks.</li>
-<li><strong>DBLab SQL question type</strong> (<code>qtype_dblab</code>) &#8212; auto-graded SQL, relational algebra, normalization, ER model, routine, privilege and database unit-test quiz questions.</li>
+<li><strong>DBLab SQL question type</strong> (<code>qtype_dblab</code>) &#8212; auto-graded SQL, relational algebra, normalization, ER model, routine, privilege, NoSQL and database unit-test quiz questions.</li>
+<li><strong>DBLab assignment submission</strong> (<code>assignsubmission_dblab</code>) &#8212; lets students submit SQL, relational algebra, MariaDB, NoSQL or Chen ER work as a Moodle Assignment, runnable directly in the grader.</li>
 </ul>
+
+<p><strong>Privacy</strong></p>
+<p>When <em>Class view</em> or <em>Follow the teacher</em> is used in a course, this plugin stores student lab snapshots in <code>filter_dblab_work</code> and live teacher broadcasts in <code>filter_dblab_live</code>. No data is sent to external services (optional <code>engine: "mysql"</code> exercises use your site's own <code>tiny_codelab</code> runner). Full Moodle Privacy API export and deletion are implemented.</p>
 
 <p><strong>Requirements</strong></p>
 <ul>

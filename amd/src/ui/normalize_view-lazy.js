@@ -24,7 +24,7 @@
 // Sets of attributes are bit masks, so bit operators are the plain way to write them here.
 /* eslint-disable no-bitwise */
 
-import {checkDecomposition, closure, decompose, minimalCover, normalForm, setText} from '../engine/normalize';
+import {checkDecomposition, closure, decompose, minimalCover, normalForm, setText} from '../engine/normalize-lazy';
 
 /**
  * Create an element with a class and a text.

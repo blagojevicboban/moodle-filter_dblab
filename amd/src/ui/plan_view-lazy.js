@@ -39,11 +39,13 @@ const BADGES = {
 const buildList = (nodes, strings, root = false) => {
     const list = document.createElement('ul');
     list.className = 'dblab-plan-list small mb-1';
+    list.setAttribute('role', root ? 'tree' : 'group');
     if (root) {
         list.setAttribute('aria-label', strings.plansteps);
     }
     for (const node of nodes) {
         const item = document.createElement('li');
+        item.setAttribute('role', 'treeitem');
         if (BADGES[node.kind]) {
             const [key, classes] = BADGES[node.kind];
             const badge = document.createElement('span');
@@ -72,6 +74,7 @@ const buildList = (nodes, strings, root = false) => {
  */
 export const renderPlans = (host, plans, error, strings) => {
     host.textContent = '';
+    host.setAttribute('aria-live', 'polite');
     const note = document.createElement('div');
     note.className = 'small text-muted mb-1';
     note.textContent = plans.length || error ? strings.plannote : strings.planempty;

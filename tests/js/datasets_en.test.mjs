@@ -31,13 +31,13 @@ const require = createRequire(import.meta.url);
 const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
 const load = (file) => import(pathToFileURL(path.join(repoRoot, 'amd/src', file)).href);
 
-const {DATASETS} = await load('datasets.js');
-const {PRESETS, getPreset} = await load('presets.js');
-const {NOSQL_DATASETS} = await load('nosql_datasets.js');
-const {NOSQL_PRESETS, getNosqlPreset} = await load('nosql_presets.js');
+const {DATASETS} = await load('datasets-lazy.js');
+const {PRESETS, getPreset} = await load('presets-lazy.js');
+const {NOSQL_DATASETS} = await load('nosql_datasets-lazy.js');
+const {NOSQL_PRESETS, getNosqlPreset} = await load('nosql_presets-lazy.js');
 const {openDatabase} = await load('engine/sqlite_runner-lazy.js');
-const {evaluate} = await load('engine/relalg.js');
-const {parseProblem} = await load('engine/normalize.js');
+const {evaluate} = await load('engine/relalg-lazy.js');
+const {parseProblem} = await load('engine/normalize-lazy.js');
 const {createNosql} = await load('engine/nosql/nosql_database-lazy.js');
 
 const SQL = await initSqlJs({locateFile: (file) => path.join(repoRoot, 'thirdparty/sqljs', file)});

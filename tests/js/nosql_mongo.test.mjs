@@ -208,3 +208,53 @@ test('mongosh style output and other commands', () => {
         [{y: 2024, m: 3}, {y: 2025, m: 1}]);
     assert.equal(docs(dates, "db.e.find({d: {$gt: ISODate('2024-12-31')}})").length, 1);
 });
+
+test('positional $ update, $lookup with pipeline and $graphLookup', () => {
+    const db = new MongoDatabase();
+    db.run(`db.students.insertMany([
+      {_id: 1, name: 'Ana', grades: [{sub: 'Math', val: 4}, {sub: 'SQL', val: 3}], tags: ['a', 'b']},
+      {_id: 2, name: 'Marko', grades: [{sub: 'SQL', val: 5}], tags: ['c']}
+    ])`);
+    db.run(`db.students.updateOne({_id: 1, 'grades.sub': 'SQL'}, {$set: {'grades.$.val': 5}})`);
+    assert.deepEqual(docs(db, 'db.students.find({_id: 1}, {_id: 0, grades: 1})')[0].grades,
+        [{sub: 'Math', val: 4}, {sub: 'SQL', val: 5}]);
+    db.run(`db.students.updateOne({_id: 1, tags: 'b'}, {$set: {'tags.$': 'db'}})`);
+    assert.deepEqual(docs(db, 'db.students.find({_id: 1}, {_id: 0, tags: 1})')[0].tags, ['a', 'db']);
+
+    const base = fresh();
+    const pipe = docs(base, `db.users.aggregate([
+      {$match: {name: 'Ana'}},
+      {$lookup: {
+        from: 'orders',
+        let: {uname: '$name'},
+        pipeline: [
+          {$match: {$expr: {$and: [{$eq: ['$user', '$$uname']}, {$gte: ['$price', 5]}]}}},
+          {$project: {_id: 0, item: 1, price: 1}}
+        ],
+        as: 'bigOrders'
+      }},
+      {$project: {_id: 0, name: 1, bigOrders: 1}}
+    ])`);
+    assert.deepEqual(pipe, [{name: 'Ana', bigOrders: [{item: 'knjiga', price: 10}]}]);
+
+    const org = new MongoDatabase();
+    org.run(`db.emp.insertMany([
+      {name: 'CEO', reportsTo: null},
+      {name: 'VP', reportsTo: 'CEO'},
+      {name: 'Lead', reportsTo: 'VP'},
+      {name: 'Dev', reportsTo: 'Lead'}
+    ])`);
+    const chain = docs(org, `db.emp.aggregate([
+      {$match: {name: 'Dev'}},
+      {$graphLookup: {
+        from: 'emp',
+        startWith: '$reportsTo',
+        connectFromField: 'reportsTo',
+        connectToField: 'name',
+        as: 'managers',
+        depthField: 'level'
+      }},
+      {$project: {_id: 0, name: 1, managers: 1}}
+    ])`);
+    assert.deepEqual(chain[0].managers.map((m) => [m.name, m.level]), [['Lead', 0], ['VP', 1], ['CEO', 2]]);
+});

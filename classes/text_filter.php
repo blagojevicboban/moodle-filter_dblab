@@ -32,6 +32,9 @@ namespace filter_dblab;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var \WeakMap|null Pages where viewer::init has already been scheduled. */
+    private static ?\WeakMap $initialised = null;
+
     /**
      * Load the DBLab viewer AMD module when text contains a DBLab container.
      *
@@ -44,6 +47,13 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || (strpos($text, 'dblab-embed') === false && strpos($text, 'data-dblab') === false)) {
             return $text;
         }
+        if (self::$initialised === null) {
+            self::$initialised = new \WeakMap();
+        }
+        if (isset(self::$initialised[$PAGE])) {
+            return $text;
+        }
+        self::$initialised[$PAGE] = true;
         $sqljsbase = $CFG->wwwroot . '/filter/dblab/thirdparty/sqljs';
         // The class view and follow the teacher: students keep their copies, teachers see the class and broadcast.
         $context = $PAGE->context;

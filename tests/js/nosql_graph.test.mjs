@@ -136,3 +136,17 @@ test('errors, comments, several statements and the text of the cells', () => {
     assert.deepEqual(col(db, "UNWIND [1, 2, 3] AS x RETURN x * 2"), [2, 4, 6]);
     assert.deepEqual(col(db, "MATCH (p:Osoba) RETURN CASE WHEN p.godine >= 30 THEN 'stariji' ELSE 'mlađi' END ORDER BY p.ime LIMIT 1"), ['stariji']);
 });
+
+test('shortestPath, allShortestPaths and path functions', () => {
+    const db = fresh();
+    // Base path is Ana -> Marko -> Jelena -> Petar (3 hops); add two 2-hop shortcuts.
+    db.run("MATCH (a:Osoba {ime: 'Ana'}), (j:Osoba {ime: 'Jelena'}) CREATE (a)-[:PRIJATELJ]->(j)");
+    db.run("MATCH (m:Osoba {ime: 'Marko'}), (p:Osoba {ime: 'Petar'}) CREATE (m)-[:PRIJATELJ]->(p)");
+    const sp = db.run("MATCH p = shortestPath((a:Osoba {ime: 'Ana'})-[:PRIJATELJ*..5]->(b:Osoba {ime: 'Petar'})) RETURN length(p) AS hops, size(nodes(p)) AS nc, size(relationships(p)) AS rc")[0];
+    assert.equal(sp.rows.length, 1);
+    assert.deepEqual(sp.rows[0], [2, 3, 2]);
+
+    const all = db.run("MATCH p = allShortestPaths((a:Osoba {ime: 'Ana'})-[:PRIJATELJ*..5]->(b:Osoba {ime: 'Petar'})) RETURN length(p) AS hops")[0];
+    assert.equal(all.rows.length, 2);
+    assert.deepEqual(all.rows, [[2], [2]]);
+});

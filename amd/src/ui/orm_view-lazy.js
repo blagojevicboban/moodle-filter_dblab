@@ -92,6 +92,7 @@ export const renderOrm = (host, schema, strings) => {
     navs.setAttribute('aria-label', strings.ormnavigations);
     form.append(table, column, op, value, order, descLabel, navs);
     const result = make('div');
+    result.setAttribute('aria-live', 'polite');
     host.append(form, result);
 
     const navChecks = [];

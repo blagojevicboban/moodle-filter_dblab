@@ -117,9 +117,10 @@ const matchCondition = (cands, cond) => {
  *
  * @param {Object} doc The document
  * @param {Object} filter The filter of find
+ * @param {Object} [vars={}] Aggregation variables (for $expr in $lookup pipelines)
  * @returns {boolean}
  */
-export const matchDoc = (doc, filter) => {
+export const matchDoc = (doc, filter, vars = {}) => {
     if (!isDoc(filter)) {
         throw new NosqlError('MongoServerError: the filter must be a document');
     }
@@ -130,12 +131,12 @@ export const matchDoc = (doc, filter) => {
                 throw new NosqlError(`MongoServerError: ${key} must be a nonempty array`);
             }
             if (key === '$and') {
-                return cond.every((f) => matchDoc(doc, f));
+                return cond.every((f) => matchDoc(doc, f, vars));
             }
-            return key === '$or' ? cond.some((f) => matchDoc(doc, f)) : !cond.some((f) => matchDoc(doc, f));
+            return key === '$or' ? cond.some((f) => matchDoc(doc, f, vars)) : !cond.some((f) => matchDoc(doc, f, vars));
         }
         if (key === '$expr') {
-            return truthy(evalExpr(cond, {root: doc, vars: {}}));
+            return truthy(evalExpr(cond, {root: doc, vars}));
         }
         if (key[0] === '$') {
             throw new NosqlError(`MongoServerError: unknown top level operator: ${key}`);
@@ -300,8 +301,52 @@ const pullMatches = (el, cond) => {
     return matchCondition([el], cond);
 };
 
-const applyOne = (doc, op, key, arg, inserting) => {
-    const parts = key.split('.');
+const collectFilterClauses = (filter, arrayPath, out) => {
+    if (!isDoc(filter)) {
+        return;
+    }
+    for (const k of Object.keys(filter)) {
+        if (k === '$and' && Array.isArray(filter[k])) {
+            filter[k].forEach((sub) => collectFilterClauses(sub, arrayPath, out));
+        } else if (k === arrayPath) {
+            out.push({subPath: '', cond: filter[k]});
+        } else if (k.startsWith(arrayPath + '.')) {
+            out.push({subPath: k.slice(arrayPath.length + 1), cond: filter[k]});
+        }
+    }
+};
+
+const elementMatchesClause = (el, {subPath, cond}) => {
+    if (subPath) {
+        return isDoc(el) && matchCondition(candidates(el, subPath), cond);
+    }
+    if (isDoc(cond) && '$elemMatch' in cond) {
+        const spec = cond.$elemMatch;
+        return isOperatorObject(spec) ? matchCondition([el], spec) : (isDoc(el) && matchDoc(el, spec));
+    }
+    return matchCondition([el], cond);
+};
+
+const resolvePositionalParts = (doc, parts, filter) => {
+    const idx = parts.indexOf('$');
+    if (idx < 0) {
+        return parts;
+    }
+    const arrayParts = parts.slice(0, idx);
+    const arr = fieldValue(doc, arrayParts);
+    const clauses = [];
+    collectFilterClauses(filter, arrayParts.join('.'), clauses);
+    const hit = Array.isArray(arr) && clauses.length
+        ? arr.findIndex((el) => clauses.every((cl) => elementMatchesClause(el, cl)))
+        : -1;
+    if (hit < 0) {
+        throw new NosqlError('MongoServerError: The positional operator did not find the match needed from the query.');
+    }
+    return [...arrayParts, String(hit), ...parts.slice(idx + 1)];
+};
+
+const applyOne = (doc, op, key, arg, inserting, filter) => {
+    const parts = resolvePositionalParts(doc, key.split('.'), filter);
     if (key === '_id' && op !== '$setOnInsert') {
         throw new NosqlError("MongoServerError: Performing an update on the path '_id' would modify the immutable field '_id'");
     }
@@ -373,8 +418,9 @@ const applyOne = (doc, op, key, arg, inserting) => {
  * @param {Object} doc The document to change
  * @param {Object} update The update with operators
  * @param {boolean} [inserting=false] The document is being inserted by an upsert ($setOnInsert applies)
+ * @param {?Object} [filter=null] Query filter for resolving the positional $ operator
  */
-export const applyUpdate = (doc, update, inserting = false) => {
+export const applyUpdate = (doc, update, inserting = false, filter = null) => {
     for (const op of Object.keys(update)) {
         if (!UPDATE_OPS.includes(op)) {
             throw new NosqlError(`MongoServerError: Unknown modifier: ${op}. Expected a valid update modifier or pipeline-style ` +
@@ -385,7 +431,7 @@ export const applyUpdate = (doc, update, inserting = false) => {
                 `instead (${op}: ${format(update[op])})`);
         }
         for (const key of Object.keys(update[op])) {
-            applyOne(doc, op, key, update[op][key], inserting);
+            applyOne(doc, op, key, update[op][key], inserting, filter);
         }
     }
 };

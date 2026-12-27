@@ -340,7 +340,7 @@ export class MongoDatabase {
         for (const target of targets) {
             const copy = clone(target);
             if (wantsOperators) {
-                applyUpdate(copy, update);
+                applyUpdate(copy, update, false, filter);
             } else {
                 for (const k of Object.keys(copy)) {
                     delete copy[k];
@@ -392,7 +392,7 @@ export class MongoDatabase {
             return {kind: 'value', value: null};
         }
         const copy = clone(target);
-        applyUpdate(copy, args[1]);
+        applyUpdate(copy, args[1], false, filter);
         this.checkUnique(coll, docs, copy, target);
         docs[docs.indexOf(target)] = copy;
         return {kind: 'value', value: options.returnDocument === 'after' ? clone(copy) : before};

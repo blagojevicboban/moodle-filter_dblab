@@ -225,9 +225,34 @@ export class Parser {
     }
 
     matchClause(optional) {
-        const patterns = this.listOf(() => this.pattern());
+        const patterns = this.listOf(() => this.matchPatternItem());
         const where = this.acceptKw('WHERE') ? this.expr() : null;
         return {kind: 'MATCH', optional, patterns, where};
+    }
+
+    matchPatternItem() {
+        let pathAlias = null;
+        if (this.peek() && this.peek().t === 'id' && this.isP('=', 1)) {
+            pathAlias = this.name();
+            this.expectP('=');
+        }
+        let shortest = null;
+        if (this.acceptKw('SHORTESTPATH')) {
+            shortest = 'one';
+        } else if (this.acceptKw('ALLSHORTESTPATHS')) {
+            shortest = 'all';
+        }
+        if (shortest) {
+            this.expectP('(');
+            const pat = this.pattern();
+            this.expectP(')');
+            if (pat.rels.length !== 1) {
+                throw fail('SyntaxError: shortestPath() requires a single relationship pattern');
+            }
+            return {...pat, pathAlias, shortest};
+        }
+        const pat = this.pattern();
+        return pathAlias ? {...pat, pathAlias} : pat;
     }
 
     listOf(fn) {

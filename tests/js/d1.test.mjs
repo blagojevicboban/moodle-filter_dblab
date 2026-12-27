@@ -31,8 +31,8 @@ const require = createRequire(import.meta.url);
 const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
 const load = (file) => import(pathToFileURL(path.join(repoRoot, 'amd/src', file)).href);
 
-const {DATASETS} = await load('datasets.js');
-const {getPreset} = await load('presets.js');
+const {DATASETS} = await load('datasets-lazy.js');
+const {getPreset} = await load('presets-lazy.js');
 const {openDatabase} = await load('engine/sqlite_runner-lazy.js');
 const {explainScript, stripLeadingComments} = await load('engine/query_plan-lazy.js');
 const {dumpSql, isSqliteFile} = await load('engine/backup-lazy.js');

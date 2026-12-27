@@ -23,7 +23,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {generateCreateTable, quoteId} from '../codelab/sqlddl';
+import {generateCreateTable, quoteId} from '../codelab/sqlddl-lazy';
 
 /**
  * Convert a generic table model into valid SQLite CREATE TABLE DDL.

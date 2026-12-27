@@ -31,8 +31,8 @@ const repoRoot = path.resolve(__dirname, '../..');
 const require = createRequire(import.meta.url);
 const initSqlJs = require(path.join(repoRoot, 'thirdparty/sqljs/sql-wasm.js'));
 
-const {DATASETS, listDatasets} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/datasets.js')).href);
-const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets.js')).href);
+const {DATASETS, listDatasets} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/datasets-lazy.js')).href);
+const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets-lazy.js')).href);
 const {generateSqliteCreateTable, introspectDatabase} = await import(
     pathToFileURL(path.join(repoRoot, 'amd/src/engine/sqlddl_sqlite-lazy.js')).href
 );

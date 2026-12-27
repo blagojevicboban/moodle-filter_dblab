@@ -22,11 +22,6 @@
  */
 
 import Notification from 'core/notification';
-import {mountWorkspace} from './ui/workspace';
-import {mountServerWorkspace} from './ui/server_workspace';
-import {mountErEditor} from './ui/er_editor';
-import {mountNosqlWorkspace} from './ui/nosql_workspace';
-import {attach} from './classlive-lazy';
 
 /**
  * Parse the JSON configuration attached to a DBLab container.
@@ -52,18 +47,22 @@ const readConfig = (el) => {
  * @param {number} contextid Context of the page
  * @returns {Promise<Object>} the adapter of the class view and follow the teacher (see classlive.js)
  */
-const mountOne = (el, cfg, sqljsBase, contextid) => {
+const mountOne = async(el, cfg, sqljsBase, contextid) => {
     // Engine "er": the editor of a conceptual model (Chen), no database. Engine "mysql": the exercise runs on the
     // CodeLab runner (MariaDB), not in the browser. Engine "nosql": documents, key-value or graph, in the browser.
     if (cfg.engine === 'er') {
+        const {mountErEditor} = await import('filter_dblab/ui/er_editor-lazy');
         return mountErEditor(el, cfg);
     }
     if (cfg.engine === 'nosql') {
+        const {mountNosqlWorkspace} = await import('filter_dblab/ui/nosql_workspace-lazy');
         return mountNosqlWorkspace(el, cfg);
     }
     if (cfg.engine === 'mysql') {
+        const {mountServerWorkspace} = await import('filter_dblab/ui/server_workspace-lazy');
         return mountServerWorkspace(el, cfg, contextid);
     }
+    const {mountWorkspace} = await import('filter_dblab/ui/workspace-lazy');
     return mountWorkspace(el, cfg, sqljsBase);
 };
 
@@ -113,10 +112,11 @@ export const init = (options = {}) => {
         }
         el.dataset.dblabMounted = '1';
         const cfg = {...readConfig(el), datalang: options.datalang === 'sr' ? 'sr' : 'en'};
-        mountOne(el, cfg, sqljsBase, contextid).then((adapter) => {
+        mountOne(el, cfg, sqljsBase, contextid).then(async(adapter) => {
             // A workspace which only shows a model or a script (no editor) has no work to share.
             if (work && work.contextid && adapter && adapter.getState) {
                 adapter.mount = copyMounter(cfg, sqljsBase, contextid);
+                const {attach} = await import('filter_dblab/classlive-lazy');
                 return attach({adapter, work});
             }
             return null;

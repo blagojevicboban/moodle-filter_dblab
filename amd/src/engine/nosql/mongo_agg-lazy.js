@@ -27,7 +27,7 @@ import {candidates, fieldValue, modifyPath, REMOVE} from './mongo_path-lazy';
 import {evalExpr} from './mongo_expr-lazy';
 import {matchDoc, sortDocs, projectDoc} from './mongo_query-lazy';
 
-const ctxOf = (doc) => ({root: doc, vars: {}});
+const ctxOf = (doc, vars = {}) => ({root: doc, vars});
 
 const addKey = (list, v) => {
     if (!list.some((x) => equals(x, v))) {
@@ -159,32 +159,115 @@ const unwind = (docs, spec) => {
     return out;
 };
 
-const lookup = (docs, spec, source) => {
-    for (const k of ['from', 'localField', 'foreignField', 'as']) {
+const lookupMatch = (doc, foreign, localField, foreignField) => {
+    const mine = candidates(doc, localField);
+    return foreign.filter((f) => {
+        const theirs = candidates(f, foreignField);
+        if (!mine.length) {
+            return !theirs.length || theirs.some((t) => t === null);
+        }
+        return mine.some((m) => theirs.some((t) => equals(m, t)));
+    });
+};
+
+const lookup = (docs, spec, env, vars) => {
+    if (typeof spec.from !== 'string' || typeof spec.as !== 'string') {
+        throw new NosqlError("MongoServerError: $lookup requires 'from' and 'as'");
+    }
+    const foreign = env.source(spec.from) ?? [];
+    if (Array.isArray(spec.pipeline)) {
+        const hasJoin = typeof spec.localField === 'string' && typeof spec.foreignField === 'string';
+        return docs.map((doc) => {
+            const subVars = {...vars};
+            if (isDoc(spec.let)) {
+                for (const k of Object.keys(spec.let)) {
+                    subVars[k] = evalExpr(spec.let[k], ctxOf(doc, vars));
+                }
+            }
+            const base = hasJoin ? lookupMatch(doc, foreign, spec.localField, spec.foreignField) : foreign;
+            const matches = aggregate(base.map(clone), spec.pipeline, env, subVars);
+            const copy = clone(doc);
+            modifyPath(copy, spec.as.split('.'), () => matches);
+            return copy;
+        });
+    }
+    for (const k of ['localField', 'foreignField']) {
         if (typeof spec[k] !== 'string') {
-            throw new NosqlError(`MongoServerError: $lookup requires '${k}' (the pipeline form is not supported)`);
+            throw new NosqlError(`MongoServerError: $lookup requires '${k}' or 'pipeline'`);
         }
     }
-    const foreign = source(spec.from) ?? [];
     return docs.map((doc) => {
-        const mine = candidates(doc, spec.localField);
-        const matches = foreign.filter((f) => {
-            const theirs = candidates(f, spec.foreignField);
-            if (!mine.length) {
-                return !theirs.length || theirs.some((t) => t === null);
-            }
-            return mine.some((m) => theirs.some((t) => equals(m, t)));
-        }).map(clone);
+        const matches = lookupMatch(doc, foreign, spec.localField, spec.foreignField).map(clone);
         const copy = clone(doc);
         modifyPath(copy, spec.as.split('.'), () => matches);
         return copy;
     });
 };
 
-const setFields = (docs, spec) => docs.map((doc) => {
+const graphLookupOne = (doc, pool, spec, vars) => {
+    const startVal = evalExpr(spec.startWith, ctxOf(doc, vars));
+    let frontier = [];
+    if (Array.isArray(startVal)) {
+        frontier = startVal;
+    } else if (startVal !== undefined) {
+        frontier = [startVal];
+    }
+    const maxDepth = typeof spec.maxDepth === 'number' ? spec.maxDepth : 100;
+    const visited = new Set();
+    const collected = [];
+    for (let depth = 0; depth <= maxDepth && frontier.length; depth++) {
+        const nextFrontier = [];
+        for (const f of pool) {
+            if (visited.has(f)) {
+                continue;
+            }
+            const theirs = candidates(f, spec.connectToField);
+            if (!frontier.some((v) => theirs.some((t) => equals(v, t)))) {
+                continue;
+            }
+            visited.add(f);
+            const copy = clone(f);
+            if (typeof spec.depthField === 'string' && spec.depthField) {
+                modifyPath(copy, spec.depthField.split('.'), () => depth);
+            }
+            collected.push(copy);
+            for (const nextVal of candidates(f, spec.connectFromField)) {
+                if (Array.isArray(nextVal)) {
+                    nextVal.forEach((x) => addKey(nextFrontier, x));
+                } else {
+                    addKey(nextFrontier, nextVal);
+                }
+            }
+        }
+        frontier = nextFrontier;
+    }
+    return collected;
+};
+
+const graphLookup = (docs, spec, env, vars) => {
+    for (const k of ['from', 'connectFromField', 'connectToField', 'as']) {
+        if (typeof spec[k] !== 'string') {
+            throw new NosqlError(`MongoServerError: $graphLookup requires '${k}'`);
+        }
+    }
+    if (!('startWith' in spec)) {
+        throw new NosqlError("MongoServerError: $graphLookup requires 'startWith'");
+    }
+    let pool = env.source(spec.from) ?? [];
+    if (isDoc(spec.restrictSearchWithMatch)) {
+        pool = pool.filter((f) => matchDoc(f, spec.restrictSearchWithMatch, vars));
+    }
+    return docs.map((doc) => {
+        const copy = clone(doc);
+        modifyPath(copy, spec.as.split('.'), () => graphLookupOne(doc, pool, spec, vars));
+        return copy;
+    });
+};
+
+const setFields = (docs, spec, vars = {}) => docs.map((doc) => {
     const copy = clone(doc);
     for (const k of Object.keys(spec)) {
-        const v = evalExpr(spec[k], ctxOf(doc));
+        const v = evalExpr(spec[k], ctxOf(doc, vars));
         modifyPath(copy, k.split('.'), () => (v === undefined ? REMOVE : v));
     }
     return copy;
@@ -200,7 +283,7 @@ const bucketOf = (value, boundaries) => {
 };
 
 const STAGES = {
-    $match: (docs, spec) => docs.filter((d) => matchDoc(d, spec)),
+    $match: (docs, spec, vars) => docs.filter((d) => matchDoc(d, spec, vars)),
     $project: (docs, spec) => docs.map((d) => projectDoc(d, spec, true)),
     $addFields: setFields,
     $set: setFields,
@@ -250,9 +333,10 @@ STAGES.$replaceWith = (docs, spec) => STAGES.$replaceRoot(docs, {newRoot: spec})
  * @param {Array<Object>} pipeline The stages
  * @param {{source: Function, out: Function}} env source(name) gives the documents of another collection,
  *                                               out(name, docs) writes them ($out)
+ * @param {Object} [vars={}] Aggregation variables (from $lookup let)
  * @returns {Array<Object>} The result documents
  */
-export const aggregate = (input, pipeline, env) => {
+export const aggregate = (input, pipeline, env, vars = {}) => {
     if (!Array.isArray(pipeline)) {
         throw new NosqlError('MongoServerError: the pipeline must be an array of stages');
     }
@@ -265,18 +349,20 @@ export const aggregate = (input, pipeline, env) => {
         const name = keys[0];
         const spec = stage[name];
         if (name === '$lookup') {
-            docs = lookup(docs, spec, env.source);
+            docs = lookup(docs, spec, env, vars);
+        } else if (name === '$graphLookup') {
+            docs = graphLookup(docs, spec, env, vars);
         } else if (name === '$facet') {
             const facets = {};
             for (const f of Object.keys(spec)) {
-                facets[f] = aggregate(docs, spec[f], env);
+                facets[f] = aggregate(docs, spec[f], env, vars);
             }
             docs = [facets];
         } else if (name === '$out') {
             env.out(spec, docs.map(clone));
             docs = [];
         } else if (STAGES[name]) {
-            docs = STAGES[name](docs, spec);
+            docs = STAGES[name](docs, spec, vars);
         } else {
             throw new NosqlError(`MongoServerError: Unrecognized pipeline stage name: '${name}'`);
         }

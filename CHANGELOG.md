@@ -2,6 +2,19 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.9.0 - 2026-12-27
+
+### Added
+- MongoDB engine: positional `$` update operator, `$lookup` with `pipeline` and `let`, and `$graphLookup`.
+- Cypher graph engine: `shortestPath()`, `allShortestPaths()`, path variables (`p = ...`), `nodes(p)`, `relationships(p)` and `length(p)`.
+- PHPUnit tests for `text_filter` deduplication, Privacy API (`filter_dblab_work`, `filter_dblab_live`), orphan observer and scheduled `cleanup_work` task.
+
+### Changed
+- Lazy loading for all workspaces, engines, datasets, presets and vendored ER/DDL modules (reduces `filter_dblab` global `first.js` footprint from 278.2 KB to 5.9 KB).
+- Native dark (`vs-dark`) and high-contrast (`hc-black`) CSS themes with Bootstrap `data-bs-theme="dark"` instead of `filter: invert(...)`.
+- Deduplicated `js_call_amd('filter_dblab/viewer', 'init', ...)` per `$PAGE` in `text_filter`.
+- Added ARIA `tree`/`treeitem` and `aria-live="polite"` attributes to query plan and ORM views.
+
 ## 1.8.0 - 2026-12-22
 
 ### Added

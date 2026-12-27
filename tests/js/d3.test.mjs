@@ -192,7 +192,7 @@ test('a generalization is drawn with ISA and d or o; places given are kept', () 
     assert.ok(svg.includes('ISA') && svg.includes('data-kind="generalization"'));
 });
 
-const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets.js')).href);
+const {PRESETS} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets-lazy.js')).href);
 
 test('the ER presets are models which can be translated, and no SQL workspace offers them', () => {
     const presets = PRESETS.filter((p) => p.language === 'er');
@@ -209,7 +209,7 @@ test('the ER presets are models which can be translated, and no SQL workspace of
 });
 
 test('every preset has a title, and every ER preset a task, in the three language files', async() => {
-    const {presetStringKeys} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets.js')).href);
+    const {presetStringKeys} = await import(pathToFileURL(path.join(repoRoot, 'amd/src/presets-lazy.js')).href);
     const fs = await import('node:fs');
     for (const lang of ['en', 'sr_lt', 'sr_cr']) {
         const php = fs.readFileSync(path.join(repoRoot, 'lang', lang, 'filter_dblab.php'), 'utf8');

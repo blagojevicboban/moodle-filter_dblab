@@ -8,13 +8,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Baze podataka, II i III razred** (II: 35 T + 70 V; III: 68 V; trinaest tema), deo **Razvoja softverskih projekata IV**
 (jedinično testiranje baze) i **Veb programiranja IV** (ORM, transakcije).
 
-Stanje: `filter_dblab` 1.5.1 (pregled odeljenja, Prati nastavnika i Vrati original za SQLite, MariaDB i ER; SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a,
-konceptualni ER editor u Čenovoj notaciji sa prevođenjem u tabele, Query Stepper, plan upita, druga sesija, rezervne
-kopije, relaciona algebra, normalizacija, ORM pogled, jedinični testovi baze, 6 skupova podataka, 49 preseta grupisanih
-po BP II/III), `tiny_dblab` 1.3.0 (izbor okruženja `sqlite` / `mysql` / `er` i grupisani preseti), `qtype_dblab` 1.3.2
-(10 režima: `select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`,
-`routine_result`, `grants_state`, `er_model`, `db_tests`, plus 6 XML banaka pitanja u `examples/bp-2/` i
-`examples/bp-3/`).
+Stanje: `filter_dblab` 1.8.0 (engleske i srpske baze preko `filter_dblab/datalang`, pregled odeljenja, Prati nastavnika i Vrati original za SQLite, MariaDB, NoSQL i ER; SQLite 3.54 u pregledaču preko `sql.js`, MariaDB/MySQL preko CodeLab runner-a, NoSQL dokumenti/ključ–vrednost/graf u pregledaču, konceptualni ER editor u Čenovoj notaciji sa prevođenjem u tabele, Query Stepper, plan upita, druga sesija, rezervne kopije, relaciona algebra, normalizacija, ORM pogled, jedinični testovi baze, 6 relacionih baza sa 49 preseta + 9 NoSQL baza sa 30 preseta), `tiny_dblab` 1.4.0 (svi motori uključujući NoSQL i grupisani preseti po `datalang`), `qtype_dblab` 1.4.1 (12 režima: `select_result`, `ddl_schema`, `dml_state`, `sql_constraints`, `ra_result`, `normalization`, `routine_result`, `grants_state`, `er_model`, `db_tests`, `nosql_result`, `nosql_state`, plus 6 XML banaka pitanja u `examples/bp-2/` i `examples/bp-3/`), `assignsubmission_dblab` (predaja DBLab rada u Moodle zadatku). Detaljan plan daljih unapređenja: `docs/moodle-dblab/PLAN-01-analiza-i-unapredjenja.md`.
 
 ---
 

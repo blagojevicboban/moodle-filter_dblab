@@ -24,7 +24,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {splitStatements, tokenizeSql} from '../codelab/sqlddl';
+import {splitStatements, tokenizeSql} from '../codelab/sqlddl-lazy';
 
 const SET_OPS = new Set(['UNION', 'INTERSECT', 'EXCEPT']);
 const SINGLE_CLAUSES = new Set(['FROM', 'WHERE', 'HAVING', 'LIMIT']);
