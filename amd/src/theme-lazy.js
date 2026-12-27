@@ -130,9 +130,10 @@ export const themeButton = ({root, label, names, className = 'btn btn-outline-se
             }
         }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-bs-theme']});
     }
-    root.dataset.labtheme = current || stored();
-    root.setAttribute('data-bs-theme', 'light');
-    entry.paint(current || stored());
+    const first = current || stored();
+    root.dataset.labtheme = first;
+    root.setAttribute('data-bs-theme', first === 'vs' ? 'light' : 'dark');
+    entry.paint(first);
     button.addEventListener('click', () => {
         const next = THEMES[(THEMES.indexOf(current || stored()) + 1) % THEMES.length];
         try {

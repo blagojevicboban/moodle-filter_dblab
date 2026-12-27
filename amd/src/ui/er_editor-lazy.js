@@ -122,7 +122,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         }
     };
 
-    const canvas = h('div', {className: 'dblab-ce-canvas border rounded overflow-auto bg-white', tabIndex: 0});
+    const canvas = h('div', {className: 'dblab-ce-canvas border rounded overflow-auto', tabIndex: 0});
     canvas.setAttribute('role', 'group');
     canvas.setAttribute('aria-label', s.ce_canvas);
     const list = h('div', {className: 'list-group list-group-flush mb-2'});

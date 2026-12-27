@@ -139,7 +139,7 @@ const renderSchemaTree = (host, schema, textarea, strings) => {
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'btn btn-link btn-sm p-0 text-body text-decoration-none font-monospace';
+            btn.className = 'btn btn-link btn-sm p-0 dblab-schema-col text-decoration-none font-monospace';
             btn.textContent = col.name;
             btn.addEventListener('click', () => insertAtCursor(textarea, col.name));
             li.appendChild(btn);
@@ -201,7 +201,7 @@ const renderStepperView = (output, steps, strings) => {
         const st = steps[idx];
         body.textContent = '';
         const pre = document.createElement('pre');
-        pre.className = 'small bg-light border rounded p-2 mb-2 font-monospace';
+        pre.className = 'small dblab-code border rounded p-2 mb-2 font-monospace';
         pre.textContent = st.sql;
         body.appendChild(pre);
         const gridHost = document.createElement('div');

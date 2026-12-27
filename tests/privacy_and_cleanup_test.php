@@ -53,18 +53,17 @@ final class privacy_and_cleanup_test extends \advanced_testcase {
 
         $DB->insert_record('filter_dblab_work', (object) [
             'contextid' => $ctx->id,
-            'slot' => 'slot1',
+            'workkey' => 'slot1',
             'userid' => $user->id,
             'state' => '{"t":"SELECT 1;"}',
             'timemodified' => time(),
         ]);
         $DB->insert_record('filter_dblab_live', (object) [
             'contextid' => $ctx->id,
-            'slot' => 'slot1',
+            'workkey' => 'slot1',
             'userid' => $user->id,
             'state' => '{"t":"SELECT 2;"}',
             'extra' => '',
-            'active' => 1,
             'timemodified' => time(),
         ]);
 
@@ -94,45 +93,43 @@ final class privacy_and_cleanup_test extends \advanced_testcase {
 
         $DB->insert_record('filter_dblab_work', (object) [
             'contextid' => $ctx->id,
-            'slot' => 'valid',
+            'workkey' => 'valid',
             'userid' => $user->id,
             'state' => '{}',
             'timemodified' => time(),
         ]);
         $DB->insert_record('filter_dblab_work', (object) [
             'contextid' => $missingctxid,
-            'slot' => 'orphan',
+            'workkey' => 'orphan',
             'userid' => $user->id,
             'state' => '{}',
             'timemodified' => time(),
         ]);
         $DB->insert_record('filter_dblab_live', (object) [
             'contextid' => $ctx->id,
-            'slot' => 'fresh',
+            'workkey' => 'fresh',
             'userid' => $user->id,
             'state' => '{}',
             'extra' => '',
-            'active' => 1,
             'timemodified' => time(),
         ]);
         $DB->insert_record('filter_dblab_live', (object) [
             'contextid' => $ctx->id,
-            'slot' => 'stale',
+            'workkey' => 'stale',
             'userid' => $user->id,
             'state' => '{}',
             'extra' => '',
-            'active' => 1,
             'timemodified' => time() - live::ALIVE - 60,
         ]);
 
         observer::remove_orphans();
         $this->assertSame(1, $DB->count_records('filter_dblab_work'));
-        $this->assertTrue($DB->record_exists('filter_dblab_work', ['slot' => 'valid']));
+        $this->assertTrue($DB->record_exists('filter_dblab_work', ['workkey' => 'valid']));
 
         $task = new cleanup_work();
         $this->assertNotEmpty($task->get_name());
         $task->execute();
         $this->assertSame(1, $DB->count_records('filter_dblab_live'));
-        $this->assertTrue($DB->record_exists('filter_dblab_live', ['slot' => 'fresh']));
+        $this->assertTrue($DB->record_exists('filter_dblab_live', ['workkey' => 'fresh']));
     }
 }

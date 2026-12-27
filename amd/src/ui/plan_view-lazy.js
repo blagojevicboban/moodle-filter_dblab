@@ -81,7 +81,7 @@ export const renderPlans = (host, plans, error, strings) => {
     host.appendChild(note);
     for (const plan of plans) {
         const sql = document.createElement('pre');
-        sql.className = 'small bg-light border rounded p-2 mb-1 font-monospace';
+        sql.className = 'small dblab-code border rounded p-2 mb-1 font-monospace';
         sql.textContent = plan.sql;
         // A long statement scrolls sideways: let the keyboard reach it.
         sql.tabIndex = 0;

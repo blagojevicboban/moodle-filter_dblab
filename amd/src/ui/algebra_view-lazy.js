@@ -72,7 +72,7 @@ export const renderAlgebra = (host, evaluations, elapsedMs, strings) => {
         summary.className = 'small';
         summary.textContent = `${strings.ratree} / ${strings.rasql}`;
         const code = document.createElement('pre');
-        code.className = 'small bg-light border rounded p-2 mb-0 font-monospace dblab-ra-sql';
+        code.className = 'small dblab-code border rounded p-2 mb-0 font-monospace dblab-ra-sql';
         code.textContent = sql;
         details.append(summary, buildList([tree], strings), code);
         host.append(grid, details);

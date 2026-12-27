@@ -37,7 +37,7 @@ const make = (tag, className, text) => {
 };
 
 const code = (text, label) => {
-    const node = make('pre', 'small bg-light border rounded p-2 mb-2 font-monospace', text);
+    const node = make('pre', 'small dblab-code border rounded p-2 mb-2 font-monospace', text);
     // Long lines scroll sideways: let the keyboard reach the block, and name it for a screen reader.
     node.tabIndex = 0;
     node.setAttribute('aria-label', label);

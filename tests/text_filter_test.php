@@ -61,6 +61,6 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertSame($block, $filter->filter($block));
 
         $code = $PAGE->requires->get_end_code();
-        $this->assertSame(1, substr_count($code, 'filter_dblab/viewer'));
+        $this->assertSame(1, substr_count($code, "require(['filter_dblab/viewer']"));
     }
 }

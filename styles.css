@@ -683,6 +683,14 @@ html.dblab-noscroll body {
     margin-bottom: .15rem;
 }
 
+.dblab-workspace .dblab-code {
+    background-color: #f8f9fa;
+}
+
+.dblab-workspace .dblab-schema-col {
+    color: inherit;
+}
+
 /* Colour themes (filter_dblab/theme-lazy): native dark and high-contrast palettes without filter: invert. */
 .dblab-workspace[data-labtheme="vs-dark"] {
     --bs-body-bg: #1e1e1e;
@@ -697,19 +705,27 @@ html.dblab-noscroll body {
 }
 
 .dblab-workspace[data-labtheme="vs-dark"] .card-header,
-.dblab-workspace[data-labtheme="vs-dark"] .bg-light,
-.dblab-workspace[data-labtheme="vs-dark"] .bg-body-tertiary {
-    background-color: #252526 !important;
+.dblab-workspace[data-labtheme="vs-dark"] .dblab-code {
+    background-color: #252526;
     color: #e6e6e6;
     border-color: #3e3e42;
 }
 
-.dblab-workspace[data-labtheme="vs-dark"] .bg-white,
 .dblab-workspace[data-labtheme="vs-dark"] .form-control,
 .dblab-workspace[data-labtheme="vs-dark"] .form-select {
     background-color: #1e1e1e;
     color: #e6e6e6;
     border-color: #46464a;
+}
+
+/* Bootstrap 4 (Moodle 4.5) has fixed colours here instead of variables. */
+.dblab-workspace[data-labtheme="vs-dark"] .table {
+    color: #e6e6e6;
+}
+
+.dblab-workspace[data-labtheme="vs-dark"] .btn-link,
+.dblab-workspace[data-labtheme="vs-dark"] .btn-outline-primary:not(:hover):not(.active) {
+    color: #8ab4f8;
 }
 
 .dblab-workspace[data-labtheme="vs-dark"] .tiny_codelab-er-canvas,
@@ -752,26 +768,34 @@ html.dblab-noscroll body {
     --bs-tertiary-bg: #0a0a0a;
     --bs-secondary-bg: #141414;
     --bs-border-color: #fff;
-    --bs-primary-bg-subtle: #003366;
+    --bs-primary-bg-subtle: #036;
     background-color: #000;
     color: #fff;
     border-color: #fff;
 }
 
 .dblab-workspace[data-labtheme="hc-black"] .card-header,
-.dblab-workspace[data-labtheme="hc-black"] .bg-light,
-.dblab-workspace[data-labtheme="hc-black"] .bg-body-tertiary {
-    background-color: #000 !important;
+.dblab-workspace[data-labtheme="hc-black"] .dblab-code {
+    background-color: #000;
     color: #fff;
     border-color: #fff;
 }
 
-.dblab-workspace[data-labtheme="hc-black"] .bg-white,
 .dblab-workspace[data-labtheme="hc-black"] .form-control,
 .dblab-workspace[data-labtheme="hc-black"] .form-select {
     background-color: #000;
     color: #fff;
     border: 1.5px solid #fff;
+}
+
+/* Bootstrap 4 (Moodle 4.5) has fixed colours here instead of variables. */
+.dblab-workspace[data-labtheme="hc-black"] .table {
+    color: #fff;
+}
+
+.dblab-workspace[data-labtheme="hc-black"] .btn-link,
+.dblab-workspace[data-labtheme="hc-black"] .btn-outline-primary:not(:hover):not(.active) {
+    color: #ffd43b;
 }
 
 .dblab-workspace[data-labtheme="hc-black"] .tiny_codelab-er-canvas,
@@ -811,6 +835,7 @@ html.dblab-noscroll body {
 }
 
 .dblab-ce-canvas {
+    background-color: #fff;
     min-height: 360px;
     max-height: 70vh;
 }

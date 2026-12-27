@@ -11,7 +11,7 @@ All notable changes to `filter_dblab` are documented in this file.
 
 ### Changed
 - Lazy loading for all workspaces, engines, datasets, presets and vendored ER/DDL modules (reduces `filter_dblab` global `first.js` footprint from 278.2 KB to 5.9 KB).
-- Native dark (`vs-dark`) and high-contrast (`hc-black`) CSS themes with Bootstrap `data-bs-theme="dark"` instead of `filter: invert(...)`.
+- Native dark (`vs-dark`) and high-contrast (`hc-black`) CSS themes with Bootstrap `data-bs-theme="dark"` instead of `filter: invert(...)`, also when the page opens with a stored theme.
 - Deduplicated `js_call_amd('filter_dblab/viewer', 'init', ...)` per `$PAGE` in `text_filter`.
 - Added ARIA `tree`/`treeitem` and `aria-live="polite"` attributes to query plan and ORM views.
 
