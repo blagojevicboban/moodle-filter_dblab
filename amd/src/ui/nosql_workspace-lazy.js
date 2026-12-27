@@ -22,13 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Notification from 'core/notification';
 import {getStrings} from 'core/str';
 import Templates from 'core/templates';
 import {createNosql} from '../engine/nosql/nosql_database-lazy';
 import {format} from '../engine/nosql/values-lazy';
 import {formatCell} from '../engine/nosql/graph_engine-lazy';
-import {NOSQL_DATASETS, NOSQL_MODELS, listNosqlDatasets} from '../nosql_datasets-lazy';
-import {NOSQL_PRESETS, nosqlPresetsOf, nosqlPresetTitleKey} from '../nosql_presets-lazy';
+import {NOSQL_DATASET_INDEX, langFirst, loadDataset, loadNosqlPresets, nosqlPresetTitleKey} from '../samples-lazy';
 import {renderResultGrid, renderError} from './result_grid-lazy';
 import {renderGraph} from './graph_view-lazy';
 import {attachAutocomplete} from './autocomplete-lazy';
@@ -47,15 +47,18 @@ const BASE_KEYS = [
     'nosql_stat_relsCreated', 'nosql_stat_relsDeleted',
 ];
 
-let seq = 0;
-let cachedStrings = null;
+const MODELS = ['document', 'kv', 'graph'];
 
-const loadStrings = async() => {
-    if (!cachedStrings) {
-        const keys = [...BASE_KEYS, 'datalang_en', 'datalang_sr', ...Object.values(NOSQL_DATASETS).map((d) => d.nameKey),
-            ...NOSQL_PRESETS.map((p) => nosqlPresetTitleKey(p.id))];
+let seq = 0;
+const cachedStrings = {};
+
+const loadStrings = async(presets) => {
+    const wanted = [...BASE_KEYS, 'datalang_en', 'datalang_sr', ...NOSQL_DATASET_INDEX.map((d) => d.nameKey),
+        ...presets.map((p) => nosqlPresetTitleKey(p.id))];
+    // A page can have blocks of several models, and each brings the titles of its presets.
+    const keys = [...new Set(wanted)].filter((key) => !(key in cachedStrings));
+    if (keys.length) {
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
-        cachedStrings = {};
         keys.forEach((k, i) => {
             cachedStrings[k] = vals[i];
         });
@@ -217,16 +220,15 @@ const renderOne = (block, r, model, strings, maxRows) => {
  * @returns {Promise<Object>} What the class view and follow the teacher need (see classlive.js)
  */
 export const mountNosqlWorkspace = async(el, cfg) => {
-    const strings = await loadStrings();
-    const model = NOSQL_MODELS.includes(cfg.model) ? cfg.model : 'document';
-    const datalang = cfg.datalang || 'en';
-    const datasets = listNosqlDatasets(model, datalang);
-    const first = datasets.find((d) => d.id === cfg.dataset) ?? datasets[0];
+    const model = MODELS.includes(cfg.model) ? cfg.model : 'document';
+    const ofModel = NOSQL_DATASET_INDEX.filter((d) => d.model === model);
+    const first = ofModel.find((d) => d.id === cfg.dataset) ?? langFirst(ofModel, cfg.datalang || 'en')[0];
     const isReadonly = cfg.mode === 'readonly';
     const maxRows = cfg.ui?.maxRows || 100;
     // The examples follow the data of the block, not the setting of the site.
-    const sampleLang = first.lang || 'sr';
-    const presets = nosqlPresetsOf(model, sampleLang);
+    const sampleLang = first.lang;
+    const [firstData, presets] = await Promise.all([loadDataset(first), loadNosqlPresets(model, sampleLang)]);
+    const strings = await loadStrings(presets);
     const starterText = cfg.starterSql ?? cfg.sql ?? presets.find((p) => p.dataset === first.id)?.text ?? '';
     const id = `dblab-nosql-${++seq}`;
 
@@ -240,9 +242,9 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         showSchemaTree: cfg.ui?.showSchemaTree !== false,
         schemaTitle: strings[{kv: 'nosql_keys', graph: 'nosql_labels'}[model] ?? 'nosql_collections'],
         showGraph: model === 'graph' && cfg.ui?.showGraph !== false,
-        datasets: listNosqlDatasets(model, sampleLang).map((d) => ({id: d.id, selected: d.id === first.id,
-            label: (d.lang || 'sr') === sampleLang ? strings[d.nameKey] :
-                `${strings[d.nameKey]} (${strings[`datalang_${d.lang || 'sr'}`]})`})),
+        datasets: langFirst(ofModel, sampleLang).map((d) => ({id: d.id, selected: d.id === first.id,
+            label: d.lang === sampleLang ? strings[d.nameKey] :
+                `${strings[d.nameKey]} (${strings[`datalang_${d.lang}`]})`})),
         presets: presets.map((p) => ({id: p.id, label: strings[nosqlPresetTitleKey(p.id)]})),
     });
     Templates.replaceNodeContents(el, html, js);
@@ -261,6 +263,7 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         exitLabel: strings.exitfullscreen, className: 'btn btn-outline-secondary'}));
 
     let dataset = first;
+    let script = firstData.script;
     let db = null;
     let showGraph = true;
     let marks = {nodes: new Set(), rels: new Set()};
@@ -285,10 +288,24 @@ export const mountNosqlWorkspace = async(el, cfg) => {
 
     const resetDatabase = () => {
         db = createNosql(model);
-        db.load(cfg.customSchemaSql || dataset.script);
+        db.load(cfg.customSchemaSql || script);
         marks = {nodes: new Set(), rels: new Set()};
         output.textContent = '';
         refresh();
+    };
+
+    // The dataset is another one at once; its script may have to be downloaded, and only the one chosen last is opened.
+    const openDataset = async(id) => {
+        dataset = ofModel.find((d) => d.id === id) ?? dataset;
+        const wanted = dataset;
+        if (datasetSel) {
+            datasetSel.value = dataset.id;
+        }
+        const data = await loadDataset(wanted);
+        if (wanted === dataset) {
+            script = data.script;
+            resetDatabase();
+        }
     };
 
     const run = () => {
@@ -339,18 +356,13 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         drawGraph();
     });
     datasetSel?.addEventListener('change', () => {
-        dataset = NOSQL_DATASETS[datasetSel.value] ?? dataset;
-        resetDatabase();
+        openDataset(datasetSel.value).catch(Notification.exception);
         setEditor(presets.find((p) => p.dataset === dataset.id)?.text ?? '');
     });
-    presetSel?.addEventListener('change', () => {
+    presetSel?.addEventListener('change', async() => {
         const preset = presets.find((p) => p.id === presetSel.value);
         if (preset) {
-            if (preset.dataset !== dataset.id) {
-                dataset = NOSQL_DATASETS[preset.dataset];
-                datasetSel.value = dataset.id;
-            }
-            resetDatabase();
+            await openDataset(preset.dataset);
             setEditor(preset.text);
         }
     });
@@ -388,12 +400,8 @@ export const mountNosqlWorkspace = async(el, cfg) => {
         onChange: (callback) => listeners.push(callback),
         setState: (json) => {
             const state = JSON.parse(json);
-            if (state.d && NOSQL_DATASETS[state.d]?.model === model && state.d !== dataset.id) {
-                dataset = NOSQL_DATASETS[state.d];
-                if (datasetSel) {
-                    datasetSel.value = dataset.id;
-                }
-                resetDatabase();
+            if (state.d && state.d !== dataset.id && ofModel.some((d) => d.id === state.d)) {
+                openDataset(state.d).catch(Notification.exception);
             }
             if (textarea.value !== (state.t ?? '')) {
                 textarea.value = state.t ?? '';

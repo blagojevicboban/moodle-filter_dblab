@@ -11,7 +11,7 @@
 
 @media (max-width: 768px) {
     .dblab-workspace .dblab-split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .dblab-workspace .dblab-sidebar {
@@ -878,6 +878,11 @@ html.dblab-noscroll body {
 .dblab-ce-canvas .dblab-ce-selected .er-shape {
     stroke: #0a58ca;
     stroke-width: 3;
+}
+
+.dblab-ce-canvas .dblab-ce-linkfrom .er-shape {
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
 }
 
 .dblab-ce-side {

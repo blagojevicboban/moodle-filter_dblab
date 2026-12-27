@@ -2,6 +2,20 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.10.0 - 2026-12-27
+
+### Added
+- ER editor: two elements can be linked with the keyboard. L starts a link from the selected element, the arrow keys choose the other one and Enter connects them (two entities get a relationship 1:N, a relationship a new end, a generalization a new subtype); Esc cancels. The keys are described under the drawing.
+
+### Changed
+- A page downloads the sample databases and examples of one language only. The data of the other language is downloaded when somebody chooses one of its databases.
+- The SQLite workspace is split into smaller modules (sessions, backup, schema tree, steps, options). `datasets-lazy`, `presets-lazy` and their non-relational counterparts keep their exports.
+
+### Fixed
+- Phones: the toolbar wraps, and the schema tree and the ER drawing are no longer wider than the screen.
+- Results of the ER editor are announced to screen readers (`aria-live` was not set).
+- Changing to normalization on a block with English data offered the Serbian example.
+
 ## 1.9.0 - 2026-12-27
 
 ### Added

@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Node ESM loader hook that resolves extensionless relative Moodle AMD imports to .js files.
+ * Node ESM loader hook that resolves extensionless relative Moodle AMD imports, and those of filter_dblab/..., to .js files.
  *
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -22,8 +22,12 @@
 
 import {register} from 'node:module';
 
+const src = new URL('../amd/src/', import.meta.url).href;
 const loaderSrc = `
 export async function resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('filter_dblab/')) {
+        return nextResolve('${src}' + specifier.slice('filter_dblab/'.length) + '.js', context);
+    }
     if ((specifier.startsWith('./') || specifier.startsWith('../')) && !/\\.[a-z]+$/i.test(specifier)) {
         return nextResolve(specifier + '.js', context);
     }

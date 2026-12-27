@@ -41,6 +41,9 @@ export const h = (tag, props = {}, ...children) => {
             node.className = value;
         } else if (key === 'text') {
             node.textContent = value;
+        } else if (key.includes('-')) {
+            // An attribute such as aria-live is not a property under this name.
+            node.setAttribute(key, value);
         } else {
             node[key] = value;
         }

@@ -92,7 +92,7 @@
             {{/isErOnly}}
             {{/isReadonly}}
         </div>
-        <div class="btn-group btn-group-sm" role="toolbar" aria-label="{{#str}}toolbar, filter_dblab{{/str}}">
+        <div class="btn-group btn-group-sm flex-wrap" role="toolbar" aria-label="{{#str}}toolbar, filter_dblab{{/str}}">
             {{^isErOnly}}
             <button type="button" class="btn btn-primary" data-action="run"><span data-only="sql">{{#str}}runsql, filter_dblab{{/str}}</span><span class="d-none" data-only="ra">{{#str}}runra, filter_dblab{{/str}}</span><span class="d-none" data-only="fd">{{#str}}runfd, filter_dblab{{/str}}</span></button>
             {{#allowStepper}}

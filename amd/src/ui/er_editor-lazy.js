@@ -25,9 +25,10 @@
 import {get_strings as getStrings} from 'core/str';
 import {SCHEMA, checkModel, translate, GENERALIZATION_MODES} from '../engine/er_model-lazy';
 import {renderSvg, describeModel, fill, navigateIndex, moveDelta} from '../engine/er_svg-lazy';
+import {linkElements} from '../engine/er_link-lazy';
 import {downloadFile} from './download-lazy';
 import {h, buildForm} from './er_forms-lazy';
-import {presetsOfLang, presetStringKeys, presetTaskKey, presetTitleKey} from '../presets-lazy';
+import {loadPresets, presetTaskKey, presetTitleKey, stringKeysOf} from '../samples-lazy';
 
 const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_translate', 'ce_exportsvg', 'ce_exportpng',
     'ce_exportjson', 'ce_importjson', 'ce_elements', 'ce_name', 'ce_weak', 'ce_identifiedby', 'ce_attributes',
@@ -40,7 +41,8 @@ const KEYS = ['ce_addentity', 'ce_addrelationship', 'ce_addgeneralization', 'ce_
     'ce_note_derived', 'ce_note_overlapping', 'ce_needentities', 'ce_presets', 'ce_presetchoose', 'ce_confirmreplace',
     'ce_desc_disjoint', 'ce_desc_end', 'ce_desc_entity', 'ce_desc_generalization', 'ce_desc_identifying', 'ce_desc_noattrs',
     'ce_desc_overlapping', 'ce_desc_relationship', 'ce_desc_summary', 'ce_desc_title', 'ce_desc_total', 'ce_desc_totalgen',
-    'ce_desc_weak', 'ce_kb_hint', 'ce_kb_hint_move', 'ce_kb_moved', 'ce_kb_selected'];
+    'ce_desc_weak', 'ce_kb_hint', 'ce_kb_hint_link', 'ce_kb_hint_move', 'ce_kb_linkcancel',
+    'ce_kb_linked', 'ce_kb_linkinvalid', 'ce_kb_linkstart', 'ce_kb_moved', 'ce_kb_selected'];
 
 const nextId = (prefix, model) => {
     const used = new Set([...model.entities, ...(model.relationships || []), ...(model.generalizations || [])].map((i) => i.id));
@@ -101,11 +103,14 @@ const svgToPng = (svg, width, height) => new Promise((resolve, reject) => {
  * @returns {Promise<{getModel: Function, setModel: Function}>}
  */
 export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
-    const keys = [...KEYS, ...presetStringKeys()];
+    const presets = (await loadPresets(cfg.datalang || 'en')).filter((p) => p.language === 'er');
+    const keys = [...KEYS, ...stringKeysOf(presets)];
     const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));
     const s = Object.fromEntries(keys.map((key, i) => [key, vals[i]]));
     let model = (cfg.model && cfg.model.schema === SCHEMA ? cfg.model : null) || emptyModel();
     let selected = null;
+    // The element from which a link is being made with the keyboard.
+    let linkFrom = null;
     let mode = 'children';
     const readonly = cfg.mode === 'readonly';
     // The class view and follow the teacher (see classlive.js) hear of the changes too.
@@ -137,6 +142,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const descId = `dblab-ce-desc-${Math.random().toString(36).slice(2, 8)}`;
     const description = h('div', {className: 'visually-hidden sr-only', id: descId});
     canvas.setAttribute('aria-describedby', descId);
+    const keyHints = [s.ce_kb_hint].concat(readonly ? [] : [s.ce_kb_hint_move, s.ce_kb_hint_link]);
     const describe = () => {
         const summary = fill(s.ce_desc_summary, {entities: model.entities.length,
             relationships: (model.relationships || []).length, generalizations: (model.generalizations || []).length});
@@ -145,7 +151,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
             svgNode.setAttribute('aria-label', summary);
         }
         const items = describeModel(model, s).map((line) => h('li', {text: line}));
-        const hints = [s.ce_kb_hint].concat(readonly ? [] : [s.ce_kb_hint_move]).map((text) => h('p', {text}));
+        const hints = keyHints.map((text) => h('p', {text}));
         description.replaceChildren(h('p', {text: `${s.ce_desc_title}: ${summary}`}), h('ul', {}, ...items), ...hints);
     };
     const redraw = () => {
@@ -154,6 +160,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         canvas.querySelectorAll('[data-kind]').forEach((node) => {
             const active = selected && node.dataset.kind === selected.kind && node.dataset.id === selected.id;
             node.classList.toggle('dblab-ce-selected', Boolean(active));
+            node.classList.toggle('dblab-ce-linkfrom', node.dataset.kind === linkFrom?.kind && node.dataset.id === linkFrom?.id);
         });
     };
     const drawList = () => {
@@ -179,6 +186,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     function notify(kind) {
         if (kind === 'deleted') {
             selected = null;
+            linkFrom = null;
         }
         redraw();
         if (onChange) {
@@ -330,12 +338,48 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         kind, item, id: item.id || item.parent,
         label: kind === 'generalization' ? `${s.ce_generalization}: ${parentName(item)}` : item.name,
     })));
+    const linkTo = (target) => {
+        const names = {from: linkFrom.label, to: target.label};
+        const joined = linkElements(model, linkFrom, target, {id: nextId('r', model), name: s.ce_newrelationship});
+        linkFrom = null;
+        if (joined) {
+            select(joined.kind, joined.id);
+            onChange(model);
+        } else {
+            redraw();
+        }
+        keyStatus.textContent = fill(joined ? s.ce_kb_linked : s.ce_kb_linkinvalid, names);
+    };
+    // L starts a link from the selected element, Enter ends it on the element selected then, Esc gives up.
+    const linkKey = (event, current) => {
+        const key = event.key.toLowerCase();
+        if (readonly || event.altKey || !(key === 'l' ? current : linkFrom && ['enter', 'escape'].includes(key))) {
+            return false;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === 'l') {
+            linkFrom = current;
+            redraw();
+            keyStatus.textContent = fill(s.ce_kb_linkstart, {name: current.label});
+        } else if (key === 'enter' && current) {
+            linkTo(current);
+        } else {
+            linkFrom = null;
+            redraw();
+            keyStatus.textContent = s.ce_kb_linkcancel;
+        }
+        return true;
+    };
     canvas.addEventListener('keydown', (event) => {
         if (event.target !== canvas || event.ctrlKey || event.metaKey) {
             return;
         }
         const all = elements();
         const index = all.findIndex((e) => selected && e.kind === selected.kind && e.id === selected.id);
+        if (linkKey(event, all[index])) {
+            return;
+        }
         if (event.altKey) {
             const delta = moveDelta(event.key, event.shiftKey);
             if (!delta || index < 0 || readonly) {
@@ -363,8 +407,7 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
     const presetSelect = h('select', {className: 'form-select form-select-sm w-auto'});
     presetSelect.setAttribute('aria-label', s.ce_presets);
     presetSelect.append(h('option', {value: '', text: s.ce_presetchoose}));
-    const presets = presetsOfLang(cfg.datalang || 'en');
-        presets.filter((p) => p.language === 'er').forEach((p) => {
+    presets.forEach((p) => {
         presetSelect.append(h('option', {value: p.id, text: s[presetTitleKey(p.id)]}));
     });
     presetSelect.addEventListener('change', () => {
@@ -377,16 +420,21 @@ export const mountErEditor = async(el, cfg = {}, onModelChange = null) => {
         }
         presetSelect.value = '';
     });
+    // Seen by those who use the keyboard without a screen reader; a reader has the same text in the description.
+    const visibleHint = h('p', {className: 'small text-muted mt-1 mb-0 d-none d-md-block', 'aria-hidden': 'true',
+        text: keyHints.join(' ')});
     const side = readonly ? h('span')
         : h('div', {className: 'dblab-ce-side'}, h('h3', {className: 'fs-6', text: s.ce_elements}), list, panel);
     el.replaceChildren(h('div', {className: 'dblab-ce'}, toolbar, readonly ? h('span') : presetSelect, task, importInput,
         h('div', {className: 'dblab-ce-body d-flex flex-wrap gap-2'},
-            h('div', {className: 'flex-grow-1', style: 'min-width: 320px'}, canvas, description, keyStatus), side), result));
+            h('div', {className: 'flex-grow-1', style: 'min-width: min(320px, 100%)'},
+                canvas, visibleHint, description, keyStatus), side), result));
     const api = {
         getModel: () => model,
         setModel: (next) => {
             model = next;
             selected = null;
+            linkFrom = null;
             result.replaceChildren();
             drawList();
             drawPanel();
