@@ -2,6 +2,14 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.10.2 - 2026-12-28
+
+### Fixed
+- A query without an end (a recursive `WITH` without a condition, a huge join) no longer freezes the page. Run, Step, Query plan, Database tests and relational algebra are tried first in a Web Worker; after 5 seconds the query is stopped, with a message, and the database stays as it was. A query which only returns endless rows shows the first ones.
+- A `SELECT` without rows shows the names of its columns and "0 rows" instead of "Statement executed successfully."
+- The number of rows has the right plural ("1 row", in Serbian "4 reda").
+- The badges with the version of SQLite and the number of rows had white text on light grey.
+
 ## 1.10.1 - 2026-12-28
 
 ### Fixed

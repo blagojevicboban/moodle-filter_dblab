@@ -50,10 +50,11 @@ export const loadStrings = async(presets) => {
             'ormerr_value', 'ormnavigations', 'ormnplus', 'ormoperator', 'ormorder', 'ormquery', 'ormtable', 'ormvalue',
             'plancovering', 'planempty', 'plannote', 'planscan', 'plansearch', 'planstatement', 'plansteps', 'plantemp',
             'datalang_en', 'datalang_sr', 'presetgroup_bp2', 'presetgroup_bp3', 'presetselect', 'queryok',
+            'queryrunning', 'querytimeout',
             'raerr_ambiguous', 'raerr_condition', 'raerr_degree', 'raerr_division', 'raerr_duplicate', 'raerr_empty',
             'raerr_rename', 'raerr_syntax', 'raerr_toolong', 'raerr_unknownattr', 'raerr_unknownrel',
-            'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'runsql', 'schematables', 'sqleditor',
-            'stepempty', 'stepsql', 'toolbar', 'transactionopen', 'triggers', 'truncated', 'views',
+            'raerr_unsupported', 'rasql', 'ratree', 'resetdb', 'rows', 'rows_few', 'rows_one', 'runsql', 'schematables',
+            'sqleditor', 'stepempty', 'stepsql', 'toolbar', 'transactionopen', 'triggers', 'truncated', 'views',
             ...stringKeysOf(presets),
         ];
         const vals = await getStrings(keys.map((key) => ({key, component: 'filter_dblab'})));

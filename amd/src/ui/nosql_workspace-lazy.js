@@ -37,7 +37,8 @@ import {fullscreenButton} from '../fullscreen-lazy';
 import {themeButton} from '../theme-lazy';
 
 const BASE_KEYS = [
-    'executedin', 'exitfullscreen', 'fullscreen', 'exportcsv', 'queryok', 'rows', 'truncated', 'theme_contrast', 'theme_dark',
+    'executedin', 'exitfullscreen', 'fullscreen', 'exportcsv', 'queryok', 'rows', 'rows_few', 'rows_one',
+    'truncated', 'theme_contrast', 'theme_dark',
     'theme_light', 'toggletheme',
     'nosql_collections', 'nosql_documents', 'nosql_editor_document', 'nosql_editor_graph', 'nosql_editor_kv',
     'nosql_empty', 'nosql_engine_document', 'nosql_engine_graph', 'nosql_engine_kv', 'nosql_graphcaption',

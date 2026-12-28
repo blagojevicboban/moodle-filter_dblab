@@ -25,9 +25,10 @@ import Notification from 'core/notification';
 import Templates from 'core/templates';
 import {createDatabase} from '../engine/sqlite_runner-lazy';
 import {introspectDatabase} from '../engine/sqlddl_sqlite-lazy';
-import {buildQuerySteps} from '../engine/query_stepper-lazy';
+import {buildQuerySteps, splitQuery} from '../engine/query_stepper-lazy';
 import {explainScript} from '../engine/query_plan-lazy';
-import {evaluate, fromSql} from '../engine/relalg-lazy';
+import {evaluate, fromSql, listQueries} from '../engine/relalg-lazy';
+import {createGuard, LIMIT_MS} from '../engine/sql_guard-lazy';
 import {parseProblem} from '../engine/normalize-lazy';
 import {findDataset, loadDataset, loadPresets} from '../samples-lazy';
 import {attachBackupBar} from './backup_bar-lazy';
@@ -48,6 +49,9 @@ import {fullscreenButton} from '../fullscreen-lazy';
 import {themeButton} from '../theme-lazy';
 
 let seq = 0;
+
+/** Delay before a run is announced, so that short ones do not flicker. */
+const RUNNING_MS = 300;
 
 /**
  * Lazy-load the synced CodeLab ErDiagram module using RequireJS AMD (no dynamic import()).
@@ -123,7 +127,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         renderError(output, /database( table)? is locked/.test(message) ? `${message}. ${strings.lockedhint}` : message);
     };
 
-    const sessions = createSessions({db: firstDb, el, textarea, output, onSwitch: () => syncSchemaUi(), onError: showError});
+    const guard = createGuard({sqljsBase, seed: currentSeedSql});
+    const sessions = createSessions({db: firstDb, el, textarea, output, onSwitch: () => syncSchemaUi(), onError: showError,
+        guard});
     const connection = sessions.connection;
 
     const syncSchemaUi = () => {
@@ -188,18 +194,91 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         output.replaceChildren(box);
     };
 
-    const runQuery = () => {
-        if (!textarea || !output) {
+    // What works with the database waits for the end of a trial. Reset, another database or another language ends it.
+    const runButtons = el.querySelectorAll(['run', 'step', 'plan', 'orm', 'dbtests', 'toggle-sessions', 'export-sql',
+        'export-file', 'import', 'from-sql'].map((name) => `[data-action="${name}"]`).join() + ', [data-session]');
+    let trial = null;
+
+    const endTrial = () => {
+        clearTimeout(trial?.timer);
+        trial = null;
+        output?.removeAttribute('aria-busy');
+        runButtons.forEach((btn) => {
+            btn.disabled = false;
+        });
+    };
+
+    /**
+     * Do something with the database once a trial in the worker has shown that it ends.
+     *
+     * @param {Object[]} operations What will run, see sql_guard
+     * @param {Function} action Does it
+     */
+    const whenSafe = async(operations, action) => {
+        if (trial) {
             return;
         }
-        if (language === 'ra') {
+        const own = {timer: setTimeout(() => showMessage(strings.queryrunning, 'info'), RUNNING_MS)};
+        trial = own;
+        output.setAttribute('aria-busy', 'true');
+        runButtons.forEach((btn) => {
+            btn.disabled = true;
+        });
+        const session = sessions.active();
+        const state = await guard.check(operations.map((operation) => ({session, ...operation})));
+        if (trial !== own) {
+            return;
+        }
+        endTrial();
+        if (state === 'timeout') {
+            showMessage(strings.querytimeout.replace('{$a}', LIMIT_MS / 1000), 'warning');
+        } else if (state === 'ok') {
+            action();
+        }
+    };
+
+    const cancelTrial = () => {
+        guard.cancel();
+        endTrial();
+    };
+
+    const runAlgebra = (text) => {
+        let queries = [];
+        try {
+            queries = listQueries(connection(), text);
+        } catch (err) {
+            showEngineError(err, 'raerr');
+            return;
+        }
+        whenSafe(queries.map((sql) => ({type: 'exec', sql, maxRows})), () => {
             try {
                 const started = performance.now();
-                const evaluations = evaluate(connection(), textarea.value, maxRows);
+                const evaluations = evaluate(connection(), text, maxRows);
                 renderAlgebra(output, evaluations, performance.now() - started, strings);
             } catch (err) {
                 showEngineError(err, 'raerr');
             }
+        });
+    };
+
+    const runSql = (sql) => whenSafe([{type: 'exec', sql, maxRows}], () => {
+        const t0 = performance.now();
+        try {
+            const results = connection().exec(sql, maxRows);
+            renderResultGrid(output, results, performance.now() - t0, strings);
+        } catch (err) {
+            showError(err);
+        }
+        // Statements before a failing one have already run.
+        syncSchemaUi();
+    });
+
+    const runQuery = () => {
+        if (!textarea || !output || trial) {
+            return;
+        }
+        if (language === 'ra') {
+            runAlgebra(textarea.value);
             return;
         }
         if (language === 'fd') {
@@ -210,28 +289,23 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
             }
             return;
         }
-        const t0 = performance.now();
-        try {
-            const results = connection().exec(textarea.value, maxRows);
-            renderResultGrid(output, results, performance.now() - t0, strings);
-        } catch (err) {
-            showError(err);
-        }
-        // Statements before a failing one have already run.
-        syncSchemaUi();
+        runSql(textarea.value);
     };
 
     const showPlan = () => {
         if (!textarea || !output) {
             return;
         }
-        try {
-            const {plans, error} = explainScript(connection(), textarea.value);
-            renderPlans(output, plans, error, strings);
-        } catch (err) {
-            showError(err);
-        }
-        sessions.sync();
+        const sql = textarea.value;
+        whenSafe([{type: 'plan', sql}], () => {
+            try {
+                const {plans, error} = explainScript(connection(), sql);
+                renderPlans(output, plans, error, strings);
+            } catch (err) {
+                showError(err);
+            }
+            sessions.sync();
+        });
     };
 
     const showTests = () => {
@@ -239,8 +313,28 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
             return;
         }
         const {tests, error} = parseTests(textarea.value);
-        // Only the saved data is copied: an open transaction of the student is not part of the tests.
-        renderTests(output, error ? [] : runTests(() => connection().copy(), tests), error, strings);
+        if (error) {
+            renderTests(output, [], error, strings);
+            return;
+        }
+        whenSafe([{type: 'tests', tests: tests.map(({action, check}) => ({action, check}))}], () => {
+            // Only the saved data is copied: an open transaction of the student is not part of the tests.
+            renderTests(output, runTests(() => connection().copy(), tests), '', strings);
+        });
+    };
+
+    const showSteps = () => {
+        if (!textarea || !output) {
+            return;
+        }
+        const sql = textarea.value;
+        whenSafe(splitQuery(sql).map((step) => ({type: 'exec', sql: step.sql, maxRows})), () => {
+            try {
+                renderStepperView(output, buildQuerySteps(connection(), sql, maxRows), strings);
+            } catch (err) {
+                showError(err);
+            }
+        });
     };
 
     const showOrm = () => {
@@ -249,8 +343,9 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         }
     };
 
-    const replaceDatabase = (next) => {
-        sessions.replace(next);
+    const replaceDatabase = (next, seed) => {
+        cancelTrial();
+        sessions.replace(next, seed);
         syncSchemaUi();
         if (output) {
             output.textContent = '';
@@ -259,7 +354,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
 
     const resetDatabase = async(newSeedSql = currentSeedSql) => {
         currentSeedSql = newSeedSql;
-        replaceDatabase(await createDatabase(sqljsBase, currentSeedSql));
+        replaceDatabase(await createDatabase(sqljsBase, currentSeedSql), currentSeedSql);
     };
 
     // Only the dataset chosen last is opened, also when an earlier one takes longer to download.
@@ -300,6 +395,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
         if (next === language || !textarea || !output) {
             return;
         }
+        cancelTrial();
         if (language === 'sql') {
             sessions.closeSecond();
             backup.hide();
@@ -340,16 +436,7 @@ export const mountWorkspace = async(el, cfg, sqljsBase) => {
     testsBtn?.addEventListener('click', showTests);
 
     runBtn?.addEventListener('click', runQuery);
-    stepBtn?.addEventListener('click', () => {
-        if (!textarea || !output) {
-            return;
-        }
-        try {
-            renderStepperView(output, buildQuerySteps(connection(), textarea.value, maxRows), strings);
-        } catch (err) {
-            showError(err);
-        }
-    });
+    stepBtn?.addEventListener('click', showSteps);
     resetBtn?.addEventListener('click', () => resetDatabase());
     erBtn?.addEventListener('click', async() => {
         if (!erHost) {

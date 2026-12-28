@@ -94,33 +94,27 @@ const sliceClause = (stmt, startOffset, nextOffsets) => {
  * Execute a step preview SQL query safely and wrap its result.
  *
  * @param {Object} db Wrapper from sqlite_runner.createDatabase
- * @param {string} stage Stage identifier
- * @param {string} label Short clause title
- * @param {string} previewSql SQL executed for this step
+ * @param {{stage: string, label: string, sql: string}} step Step from splitQuery
  * @param {number} maxRows Row limit
  * @returns {{stage: string, label: string, sql: string, result: Object, rowCount: number}}
  */
-const runStep = (db, stage, label, previewSql, maxRows) => {
-    const res = db.exec(previewSql, maxRows);
+const runStep = (db, step, maxRows) => {
+    const res = db.exec(step.sql, maxRows);
     const set = res[0] || {columns: [], values: [], truncated: false};
     return {
-        stage,
-        label,
-        sql: previewSql,
+        ...step,
         result: set,
         rowCount: set.values.length,
     };
 };
 
 /**
- * Decompose the last SELECT statement in sql into logical execution steps and run each step.
+ * Decompose the last SELECT statement in sql into logical execution steps, without running them.
  *
- * @param {Object} db Wrapper from sqlite_runner.createDatabase
  * @param {string} sql Full SQL editor text
- * @param {number} [maxRows=200] Row cap per step
- * @returns {Array<{stage: string, label: string, sql: string, result: Object, rowCount: number}>}
+ * @returns {Array<{stage: string, label: string, sql: string}>}
  */
-export const buildQuerySteps = (db, sql, maxRows = 200) => {
+export const splitQuery = (sql) => {
     const {tokens} = tokenizeSql(sql);
     const stmts = splitStatements(sql, tokens);
     const selectStmt = [...stmts].reverse().find((s) => s.tokens[0]?.upper === 'SELECT');
@@ -130,7 +124,7 @@ export const buildQuerySteps = (db, sql, maxRows = 200) => {
     const raw = (selectStmt.text ?? sql.slice(selectStmt.start, selectStmt.end)).trim().replace(/;+$/, '');
     const pos = findTopLevelClauses(raw);
     if (!pos) {
-        return [runStep(db, 'final', 'SELECT', raw, maxRows)];
+        return [{stage: 'final', label: 'SELECT', sql: raw}];
     }
 
     const fromClause = sliceClause(raw, pos.FROM, [pos.WHERE, pos.GROUP, pos.HAVING, pos.ORDER, pos.LIMIT]);
@@ -143,19 +137,29 @@ export const buildQuerySteps = (db, sql, maxRows = 200) => {
     const selectClause = sliceClause(raw, pos.SELECT, [pos.FROM]);
 
     const steps = [];
-    steps.push(runStep(db, 'from', '1. FROM / JOIN', `SELECT * ${fromClause}`, maxRows));
+    steps.push({stage: 'from', label: '1. FROM / JOIN', sql: `SELECT * ${fromClause}`});
 
     if (whereClause) {
-        steps.push(runStep(db, 'where', '2. WHERE', `SELECT * ${fromClause} ${whereClause}`, maxRows));
+        steps.push({stage: 'where', label: '2. WHERE', sql: `SELECT * ${fromClause} ${whereClause}`});
     }
     if (groupClause) {
         const grpSql = `${selectClause} ${fromClause} ${whereClause} ${groupClause}`.trim();
-        steps.push(runStep(db, 'group', '3. GROUP BY', grpSql, maxRows));
+        steps.push({stage: 'group', label: '3. GROUP BY', sql: grpSql});
     }
     if (havingClause) {
         const havSql = `${selectClause} ${fromClause} ${whereClause} ${groupClause} ${havingClause}`.trim();
-        steps.push(runStep(db, 'having', '4. HAVING', havSql, maxRows));
+        steps.push({stage: 'having', label: '4. HAVING', sql: havSql});
     }
-    steps.push(runStep(db, 'final', `${steps.length + 1}. SELECT / ORDER`, raw, maxRows));
+    steps.push({stage: 'final', label: `${steps.length + 1}. SELECT / ORDER`, sql: raw});
     return steps;
 };
+
+/**
+ * Decompose the last SELECT statement in sql into logical execution steps and run each step.
+ *
+ * @param {Object} db Wrapper from sqlite_runner.createDatabase
+ * @param {string} sql Full SQL editor text
+ * @param {number} [maxRows=200] Row cap per step
+ * @returns {Array<{stage: string, label: string, sql: string, result: Object, rowCount: number}>}
+ */
+export const buildQuerySteps = (db, sql, maxRows = 200) => splitQuery(sql).map((step) => runStep(db, step, maxRows));

@@ -127,20 +127,34 @@ const wrapDatabase = (SQL, db) => {
         /**
          * Execute SQL statements and return result sets capped at maxRows.
          *
+         * Rows after the limit are not read, so a query with endless rows ends too. A query without rows still gives a
+         * result set, with its columns.
+         *
          * @param {string} sql SQL text to run
          * @param {number} [maxRows=500] Maximum rows returned per result set
          * @returns {Array<{columns: string[], values: Array<Array>, truncated: boolean}>}
          */
         exec(sql, maxRows = 500) {
-            const raw = db.exec(sql);
-            return raw.map((res) => {
-                const truncated = res.values.length > maxRows;
-                return {
-                    columns: res.columns,
-                    values: truncated ? res.values.slice(0, maxRows) : res.values,
-                    truncated,
-                };
-            });
+            const sets = [];
+            for (const statement of db.iterateStatements(sql)) {
+                const values = [];
+                let truncated = false;
+                try {
+                    while (!truncated && statement.step()) {
+                        truncated = values.length >= maxRows;
+                        if (!truncated) {
+                            values.push(statement.get());
+                        }
+                    }
+                    const columns = statement.getColumnNames();
+                    if (columns.length) {
+                        sets.push({columns, values, truncated});
+                    }
+                } finally {
+                    statement.reset();
+                }
+            }
+            return sets;
         },
         /**
          * Visit the statements of a script one at a time, as SQLite itself splits them.

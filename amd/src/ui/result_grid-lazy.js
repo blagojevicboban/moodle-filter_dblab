@@ -26,6 +26,23 @@ import {downloadFile} from './download-lazy';
 const PAGE_SIZE = 25;
 
 /**
+ * A number of rows in words, with the plural of the language of the page ("1 row", in Serbian "4 reda", "5 redova").
+ *
+ * @param {number} count Number of rows
+ * @param {Object<string, string>} strings Localised UI strings: rows, rows_one and rows_few
+ * @returns {string}
+ */
+export const rowsLabel = (count, strings) => {
+    let form = count === 1 ? 'one' : 'other';
+    try {
+        form = new Intl.PluralRules(document.documentElement.lang.split(/[-_]/)[0]).select(count);
+    } catch (e) {
+        // A language the browser does not know keeps the English rule.
+    }
+    return `${count} ${strings[`rows_${form}`] || strings.rows}`;
+};
+
+/**
  * Escape a cell value according to RFC 4180 CSV rules.
  *
  * @param {*} value Cell value
@@ -114,7 +131,7 @@ const buildResultSetBlock = (set, strings) => {
     const meta = document.createElement('div');
     meta.className = 'd-flex align-items-center justify-content-between small text-muted mb-1';
     const info = document.createElement('span');
-    const rowLabel = `${total} ${strings.rows}${set.truncated ? ` (${strings.truncated})` : ''}`;
+    const rowLabel = `${rowsLabel(total, strings)}${set.truncated ? ` (${strings.truncated})` : ''}`;
     info.textContent = rowLabel;
     meta.appendChild(info);
 

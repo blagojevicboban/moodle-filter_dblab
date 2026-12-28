@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {renderResultGrid} from './result_grid-lazy';
+import {renderResultGrid, rowsLabel} from './result_grid-lazy';
 
 /**
  * Build the list of one level of an expression tree.
@@ -38,8 +38,8 @@ const buildList = (nodes, strings) => {
         const label = document.createElement('code');
         label.textContent = node.label;
         const rows = document.createElement('span');
-        rows.className = 'badge bg-secondary ms-2';
-        rows.textContent = `${node.rows} ${strings.rows}`;
+        rows.className = 'badge bg-secondary text-dark ms-2';
+        rows.textContent = rowsLabel(node.rows, strings);
         item.append(label, rows);
         if (node.children.length) {
             item.appendChild(buildList(node.children, strings));

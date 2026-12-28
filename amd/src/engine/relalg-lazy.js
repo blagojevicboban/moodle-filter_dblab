@@ -532,6 +532,24 @@ export const readSchema = (db) => {
     return schema;
 };
 
+const countSql = (node) => `SELECT COUNT(*) FROM (${node.sql})`;
+
+/**
+ * The queries evaluate() runs for a script of expressions.
+ *
+ * @param {Object} db Database handle with exec()
+ * @param {string} text Script
+ * @returns {string[]}
+ */
+export const listQueries = (db, text) => {
+    const schema = readSchema(db);
+    const counts = (node) => [countSql(node), ...node.children.flatMap(counts)];
+    return parseExpressions(text).flatMap((expression) => {
+        const {sql, tree} = translate(expression, schema);
+        return [sql, ...counts(tree)];
+    });
+};
+
 /**
  * Evaluate a script of expressions.
  *
@@ -547,7 +565,7 @@ export const evaluate = (db, text, maxRows = 500) => {
         const result = db.exec(sql, maxRows)[0] || {columns, values: [], truncated: false};
         const counted = (node) => ({
             label: node.label,
-            rows: db.exec(`SELECT COUNT(*) FROM (${node.sql})`)[0].values[0][0],
+            rows: db.exec(countSql(node))[0].values[0][0],
             children: node.children.map(counted),
         });
         return {sql, result, tree: counted(tree)};

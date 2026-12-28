@@ -28,7 +28,7 @@ import {renderResultGrid, renderError} from './result_grid-lazy';
 
 const KEYS = ['mysqleditor', 'mysqlrun', 'mysqlrunning', 'mysqlbusy', 'mysqlnolanguage', 'mysqlnotconfigured',
     'mysqlratelimit', 'mysqltoolarge', 'mysqltime', 'mysqlunavailable', 'mysqlengine', 'runsql',
-    'executedin', 'queryok', 'rows', 'truncated', 'exportcsv'];
+    'executedin', 'queryok', 'rows', 'rows_few', 'rows_one', 'truncated', 'exportcsv'];
 
 let seq = 0;
 
@@ -49,7 +49,7 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
     const root = document.createElement('div');
     root.className = 'dblab-workspace dblab-server';
     const badge = document.createElement('span');
-    badge.className = 'badge bg-secondary badge-secondary mb-1';
+    badge.className = 'badge bg-secondary badge-secondary text-dark mb-1';
     badge.textContent = strings.mysqlengine;
     const label = document.createElement('label');
     label.className = 'sr-only visually-hidden';

@@ -33,7 +33,7 @@ import {downloadFile} from './download-lazy';
  * @param {string} parts.sqljsBase Base URL to thirdparty/sqljs
  * @param {Object<string, string>} parts.strings Localised UI strings
  * @param {Function} parts.connection Returns the connection in use
- * @param {Function} parts.replaceDatabase Called with an imported database
+ * @param {Function} parts.replaceDatabase Called with an imported database and what it was created from
  * @param {Function} parts.showMessage Called with a text and its kind
  * @param {Function} parts.showError Called with an error
  * @returns {{hide: Function}}
@@ -65,7 +65,7 @@ export const attachBackupBar = ({el, sqljsBase, strings, connection, replaceData
         try {
             const bytes = new Uint8Array(await file.arrayBuffer());
             const seed = isSqliteFile(bytes) ? bytes : new TextDecoder().decode(bytes);
-            replaceDatabase(await createDatabase(sqljsBase, seed));
+            replaceDatabase(await createDatabase(sqljsBase, seed), seed);
             showMessage(strings.importdone);
         } catch (err) {
             // The current database stays when the file cannot be read.

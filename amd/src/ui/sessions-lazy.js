@@ -32,9 +32,10 @@
  * @param {?HTMLElement} parts.output The results
  * @param {Function} parts.onSwitch Called when another connection is shown
  * @param {Function} parts.onError Called with an error of the database
+ * @param {Object} parts.guard The guard which mirrors the connections (sql_guard)
  * @returns {Object}
  */
-export const createSessions = ({db: first, el, textarea, output, onSwitch, onError}) => {
+export const createSessions = ({db: first, el, textarea, output, onSwitch, onError, guard}) => {
     const bar = el.querySelector('[data-region="session-bar"]');
     const button = el.querySelector('[data-action="toggle-sessions"]');
     const badge = el.querySelector('[data-region="tx-badge"]');
@@ -72,7 +73,10 @@ export const createSessions = ({db: first, el, textarea, output, onSwitch, onErr
 
     const closeSecond = () => {
         show(0);
-        second?.close();
+        if (second) {
+            second.close();
+            guard.note('closeSession');
+        }
         second = null;
         drafts[1] = null;
         outputs[1] = [];
@@ -88,6 +92,7 @@ export const createSessions = ({db: first, el, textarea, output, onSwitch, onErr
         }
         try {
             second = db.openSession();
+            guard.note('openSession');
         } catch (err) {
             onError(err);
             return;
@@ -102,12 +107,14 @@ export const createSessions = ({db: first, el, textarea, output, onSwitch, onErr
 
     return {
         connection,
+        active: () => active,
         sync,
         closeSecond,
-        replace: (next) => {
+        replace: (next, seed) => {
             closeSecond();
             db.close();
             db = next;
+            guard.reset(seed);
         },
     };
 };
