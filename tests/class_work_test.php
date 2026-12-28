@@ -20,6 +20,7 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use core_external\external_api;
 use filter_dblab\external\get_class_work;
 use filter_dblab\external\save_work;
 use filter_dblab\privacy\provider;
@@ -77,6 +78,28 @@ final class class_work_test extends \advanced_testcase {
         $this->assertCount(1, get_class_work::execute($context->id, 'wabc')['copies']);
     }
 
+    /**
+     * The class view gets the students without a copy, in the shape the web service promises.
+     */
+    public function test_not_started(): void {
+        $this->resetAfterTest();
+        [$context, $teacher, $s1, $s2] = $this->setup_course();
+        $read = fn() => external_api::clean_returnvalue(
+            get_class_work::execute_returns(),
+            get_class_work::execute($context->id, 'wabc')
+        );
+        $this->setUser($teacher);
+        $before = $read();
+        $this->assertSame([], $before['copies']);
+        $this->assertEqualsCanonicalizing([$s1->id, $s2->id], array_column($before['notstarted'], 'userid'));
+        $this->setUser($s1);
+        save_work::execute($context->id, 'wabc', self::STATE);
+        $this->setUser($teacher);
+        $after = $read();
+        $this->assertSame([(int) $s1->id], array_column($after['copies'], 'userid'));
+        $this->assertSame([(int) $s2->id], array_column($after['notstarted'], 'userid'));
+    }
+
     public function test_students_cannot_see_the_class_and_send_only_states(): void {
         $this->resetAfterTest();
         [$context, , $s1] = $this->setup_course();
@@ -117,6 +140,9 @@ final class class_work_test extends \advanced_testcase {
         $this->setUser($teacher);
         $copies = get_class_work::execute($context->id, 'wabc')['copies'];
         $this->assertSame([(int) $s1->id], array_column($copies, 'userid'));
+        // Another exercise: the student of the other group is not listed as one who has not started.
+        $notstarted = get_class_work::execute($context->id, 'wnew')['notstarted'];
+        $this->assertSame([(int) $s1->id], array_column($notstarted, 'userid'));
     }
 
     public function test_privacy(): void {

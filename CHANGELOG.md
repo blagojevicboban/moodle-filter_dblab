@@ -2,6 +2,12 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.10.1 - 2026-12-28
+
+### Fixed
+- *Run on MariaDB* always said that the run is not available, because the page did not wait for the answer of the runner.
+- The class view always said that the copies could not be loaded. It now also lists the students who have not started, and with separate groups the limit of copies counts only the teacher's own students.
+
 ## 1.10.0 - 2026-12-27
 
 ### Added

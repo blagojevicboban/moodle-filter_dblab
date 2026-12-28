@@ -23,7 +23,7 @@
 
 import Ajax from 'core/ajax';
 import {get_strings as getStrings} from 'core/str';
-import {buildRequest, interpretAnswer, parseResultSets} from '../engine/server_run-lazy';
+import {buildRequest, interpretAnswer, parseResultSets, sendRequest} from '../engine/server_run-lazy';
 import {renderResultGrid, renderError} from './result_grid-lazy';
 
 const KEYS = ['mysqleditor', 'mysqlrun', 'mysqlrunning', 'mysqlbusy', 'mysqlnolanguage', 'mysqlnotconfigured',
@@ -122,7 +122,7 @@ export const mountServerWorkspace = async(el, cfg, contextid) => {
         message(strings.mysqlrunning, 'info');
         const started = performance.now();
         try {
-            const [answer] = await Ajax.call([{methodname: 'tiny_codelab_run', args: request}]);
+            const answer = await sendRequest(Ajax, request);
             show(answer, performance.now() - started);
         } catch (err) {
             // The web service of tiny_codelab is missing, or the user may not run programs there.

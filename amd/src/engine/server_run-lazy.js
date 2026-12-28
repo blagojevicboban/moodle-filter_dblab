@@ -44,6 +44,16 @@ export const buildRequest = (contextid, setup, code) => {
 };
 
 /**
+ * Send one run to the web service. Ajax.call gives one promise per request in an array, so the promise of this request is
+ * taken out of it: awaiting the array itself would not wait for the answer.
+ *
+ * @param {{call: Function}} ajax core/ajax
+ * @param {Object} request Arguments made by buildRequest
+ * @returns {Promise<Object>} the answer of the web service
+ */
+export const sendRequest = (ajax, request) => ajax.call([{methodname: 'tiny_codelab_run', args: request}])[0];
+
+/**
  * What to show for the answer of the web service.
  *
  * @param {{status: string, stdout?: string, stderr?: string, cmpinfo?: string, time?: number}} answer

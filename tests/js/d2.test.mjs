@@ -26,7 +26,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const {buildRequest, interpretAnswer, parseResultSets, MAX_PROGRAM} =
+const {buildRequest, interpretAnswer, parseResultSets, sendRequest, MAX_PROGRAM} =
     await import(pathToFileURL(path.join(repoRoot, 'amd/src/engine/server_run-lazy.js')).href);
 
 test('the setup goes in front of the code of the student', () => {
@@ -35,6 +35,18 @@ test('the setup goes in front of the code of the student', () => {
         code: 'CREATE TABLE t (id INT);\nINSERT INTO t VALUES (1);\nSELECT * FROM t;', stdin: ''});
     assert.equal(buildRequest(7, '', 'SELECT 1;').code, 'SELECT 1;');
     assert.equal(buildRequest(7, 'x'.repeat(MAX_PROGRAM), 'SELECT 1;'), null);
+});
+
+test('the answer of the run is awaited, not the array of promises of core/ajax', async() => {
+    const calls = [];
+    const ajax = {call: (requests) => {
+        calls.push(...requests);
+        return requests.map(() => Promise.resolve({status: 'ok', stdout: '49'}));
+    }};
+    const request = buildRequest(7, '', 'SELECT 49;');
+    assert.deepEqual(interpretAnswer(await sendRequest(ajax, request)), {kind: 'output', text: '49', time: null});
+    assert.deepEqual(calls, [{methodname: 'tiny_codelab_run', args: request}]);
+    await assert.rejects(sendRequest({call: () => [Promise.reject(new Error('nopermissions'))]}, request), /nopermissions/);
 });
 
 test('answers of the web service', () => {
