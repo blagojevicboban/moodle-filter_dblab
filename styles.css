@@ -969,3 +969,45 @@ html.dblab-noscroll body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Native Moodle dark theme support (Bootstrap 5 data-bs-theme and dark themes). */
+[data-bs-theme="dark"] .dblab-workspace,
+.theme-dark .dblab-workspace {
+    color-scheme: dark;
+    color: #e6edf3;
+    border-color: #30363d;
+}
+
+[data-bs-theme="dark"] .dblab-workspace .dblab-sidebar,
+.theme-dark .dblab-workspace .dblab-sidebar {
+    background-color: #161b22;
+    border-color: #30363d;
+}
+
+[data-bs-theme="dark"] .dblab-workspace .dblab-sql-input,
+.theme-dark .dblab-workspace .dblab-sql-input,
+[data-bs-theme="dark"] .dblab-workspace .dblab-ac-list,
+.theme-dark .dblab-workspace .dblab-ac-list {
+    background-color: #0d1117;
+    color: #e6edf3;
+    border-color: #30363d;
+}
+
+[data-bs-theme="dark"] .dblab-workspace .tiny_codelab-er-canvas,
+.theme-dark .dblab-workspace .tiny_codelab-er-canvas {
+    background-color: #0d1117;
+    border-color: #30363d;
+}
+
+[data-bs-theme="dark"] .dblab-workspace .tiny_codelab-er-box,
+.theme-dark .dblab-workspace .tiny_codelab-er-box {
+    background-color: #161b22;
+    border-color: #30363d;
+    color: #e6edf3;
+}
+
+[data-bs-theme="dark"] .dblab-workspace .tiny_codelab-er-head,
+.theme-dark .dblab-workspace .tiny_codelab-er-head {
+    background-color: #21262d;
+    color: #e6edf3;
+}
