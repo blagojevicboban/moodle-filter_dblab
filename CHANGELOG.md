@@ -2,6 +2,11 @@
 
 All notable changes to `filter_dblab` are documented in this file.
 
+## 1.11.0 - 2027-01-01
+
+- Optional Lab Tutor: with the plugin `local_labtutor` installed and switched on, a tutor character beside an exercise gives three levels of hints, never the solution. Without that plugin nothing changes.
+- The colours follow the dark theme of Moodle (`data-bs-theme="dark"`).
+
 ## 1.10.2 - 2026-12-28
 
 ### Fixed
