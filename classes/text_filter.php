@@ -64,10 +64,13 @@ class text_filter extends \core_filters\text_filter {
             $work['broadcast'] = has_capability('filter/dblab:broadcast', $context);
             $work['follow'] = !$work['broadcast'];
         }
+        // The tutor character (local_labtutor, optional): null when the plugin is missing or off on this page.
+        $tutor = class_exists('\\local_labtutor\\local\\tutor') ? \local_labtutor\local\tutor::config($context) : null;
         $PAGE->requires->js_call_amd('filter_dblab/viewer', 'init', [[
             'sqljsBase' => $sqljsbase,
             'contextid' => $this->context->id,
             'work' => $work,
+            'tutor' => $tutor,
             'datalang' => get_config('filter_dblab', 'datalang') === 'sr' ? 'sr' : 'en',
         ]]);
         return $text;
